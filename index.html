@@ -536,8 +536,8 @@ const nextEmpty=from=>{for(let j=0;j<N;j++){const i=(from+j)%N;if(!st.items[i])r
 const colorsOn=()=>Object.keys(COLORS).filter(k=>CFG.colors[k]?.on!==false);
 const modelsOn=()=>CFG.models.filter(m=>m.on).map(m=>m.name);
 
-const svgS=(k,f)=>{const s=STK[k];if(!s)return '';if(s.img)return `<img src="${esc(s.img)}" alt="" draggable="false">`;return `<svg viewBox="0 0 100 100" fill="url(#m-${f})" stroke="url(#m-${f})" stroke-width="0" stroke-linecap="round" aria-hidden="true">${s.m}</svg>`};
-const caseSVG=c=>{const ph=CFG.colors[c]&&CFG.colors[c].photo;if(ph)return `<img class="cimg" src="${esc(ph)}" alt="" draggable="false">`;const dk=c=='black',rg=dk?'m-gun':'m-silver',hl=dk?'rgba(255,255,255,.22)':'rgba(255,255,255,.8)',ink=dk?'rgba(0,0,0,.5)':'rgba(0,0,0,.13)';
+const svgS=(k,f)=>{const s=STK[k];if(!s)return '';if(s.img)return `<img src="${esc(imgSrc(s.img))}" alt="" draggable="false">`;return `<svg viewBox="0 0 100 100" fill="url(#m-${f})" stroke="url(#m-${f})" stroke-width="0" stroke-linecap="round" aria-hidden="true">${s.m}</svg>`};
+const caseSVG=c=>{const ph=CFG.colors[c]&&CFG.colors[c].photo;if(ph)return `<img class="cimg" src="${esc(imgSrc(ph))}" alt="" draggable="false">`;const dk=c=='black',rg=dk?'m-gun':'m-silver',hl=dk?'rgba(255,255,255,.22)':'rgba(255,255,255,.8)',ink=dk?'rgba(0,0,0,.5)':'rgba(0,0,0,.13)';
 return `<svg viewBox="0 0 300 610" aria-hidden="true">
 <rect x="3" y="3" width="294" height="604" rx="52" fill="url(#c-${c})"/><rect x="3" y="3" width="294" height="604" rx="52" fill="url(#brush)"/>
 <rect x="3" y="3" width="294" height="604" rx="52" fill="url(#spec)"/><rect x="3" y="3" width="294" height="604" rx="52" fill="url(#specV)"/>
@@ -710,22 +710,36 @@ let ghChain=Promise.resolve();
 const ghSerial=fn=>{const p=ghChain.then(fn);ghChain=p.catch(()=>{});return p};
 async function ghPut(path,content,msg){const cur=await ghApi('/contents/'+path+'?ref=main');return ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content,branch:'main',...(cur&&cur.sha?{sha:cur.sha}:{})})})}
 async function ghDel(path){const cur=await ghApi('/contents/'+path+'?ref=main');if(cur&&cur.sha)await ghApi('/contents/'+path,{method:'DELETE',body:JSON.stringify({message:'Remove '+path,sha:cur.sha,branch:'main'})})}
-function ghCommitSoon(){
-  status('Saving…');clearTimeout(ghSaving);
-  ghSaving=setTimeout(()=>ghSerial(async()=>{
-    const data={config:CFG,cats:catDocs,stickers:stkDocs};
-    try{await ghPut('catalog.json',b64(JSON.stringify(data,null,1)),'Update store settings');status('Saved. Live on the site in about a minute.')}
-    catch(e){status(e.message||'Couldn’t save. Try again.');if(e.status==401)ghForget()}
-  }),1200);
+/* Edits collect as a draft; Publish sends them (catalog + photos) to GitHub as one change = one Netlify deploy. */
+let ghDirty=false;const pendFiles=new Map(),pendDel=new Set(),pendUrls={};
+const imgSrc=p=>pendUrls[p]||p;
+function ghCommitSoon(){ghDirty=true;pubUI()}
+function pubUI(){const b=$('#ghPub');if(b){b.disabled=!ghDirty;b.textContent=ghDirty?'Publish changes':'Everything is published'}status(ghDirty?'Unpublished changes':'')}
+async function ghPublish(){
+  if(!ghDirty)return;const b=$('#ghPub');if(b){b.disabled=true;b.textContent='Publishing…'}status('Publishing…');
+  try{await ghSerial(async()=>{
+    const ref=await ghApi('/git/ref/heads/main'),head=ref.object.sha,base=(await ghApi('/git/commits/'+head)).tree.sha,tree=[];
+    for(const [path,data] of pendFiles){const bl=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:data,encoding:'base64'})});tree.push({path,mode:'100644',type:'blob',sha:bl.sha})}
+    const cat=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify({config:CFG,cats:catDocs,stickers:stkDocs},null,1),encoding:'utf-8'})});
+    tree.push({path:'catalog.json',mode:'100644',type:'blob',sha:cat.sha});
+    const files=(await ghApi('/git/trees/'+base+'?recursive=1')).tree.map(x=>x.path);
+    pendDel.forEach(p=>{if(files.includes(p))tree.push({path:p,mode:'100644',type:'blob',sha:null})});
+    const nt=await ghApi('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
+    const c=await ghApi('/git/commits',{method:'POST',body:JSON.stringify({message:'Update store from admin',tree:nt.sha,parents:[head]})});
+    await ghApi('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha})});
+  });
+  pendFiles.clear();pendDel.clear();ghDirty=false;pubUI();status('Published. Live on the site in about a minute.');toast('Published. Live in about a minute.',true)}
+  catch(e){if(b){b.disabled=false;b.textContent='Publish changes'}status(e.message||'Couldn’t publish. Try again.');if(e.status==401)ghForget()}
 }
+addEventListener('beforeunload',e=>{if(GH&&ghDirty){e.preventDefault();e.returnValue=''}});
 function ghForget(){ghTok='';canEdit=false;assets=null;try{localStorage.removeItem(TOKKEY)}catch(e){}$('#admLink').hidden=true;renderAdmin()}
 async function ghConnect(tok){
   ghTok=tok;
   try{const r=await ghApi('');if(!r||!r.permissions||!r.permissions.push)throw new Error('This key can’t save to the samt folder. Give it Contents: Read and write access to samt.')}
   catch(e){ghTok='';canEdit=false;return e.message||'That key didn’t work.'}
   canEdit=true;try{localStorage.setItem(TOKKEY,tok)}catch(e){}
-  assets={upload:async f=>{const path='media/'+rid('m')+'.png';const data=await blobB64(f);await ghSerial(()=>ghPut(path,data,'Add image'));return {id:path,url:path}},
-          delete:id=>/^media\/[a-z0-9-]+\.png$/.test(id)?ghSerial(()=>ghDel(id)):Promise.resolve()};
+  assets={upload:async f=>{const path='media/'+rid('m')+'.png';pendFiles.set(path,await blobB64(f));pendUrls[path]=URL.createObjectURL(f);ghDirty=true;pubUI();return {id:path,url:path}},
+          delete:async id=>{if(!/^media\/[a-z0-9-]+\.png$/.test(id))return;if(pendFiles.has(id))pendFiles.delete(id);else pendDel.add(id);ghDirty=true;pubUI()}};
   $('#admLink').hidden=false;return '';
 }
 async function connect(){
@@ -773,7 +787,7 @@ function renderAdmin(){
   pendingRender=false;
   const g=$('#aGate');
   if(GH&&!canEdit){g.hidden=false;g.innerHTML=`<strong>Unlock the admin</strong><p class="note" style="margin:6px 0 12px">Paste your GitHub key for the samt folder. It stays only in this browser. To make one: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Choose <b>Only select repositories: samt</b>, then under Repository permissions set <b>Contents: Read and write</b>.</p><form id="ghForm" class="addrow" style="margin:0"><input type="password" id="ghKey" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub key"><button class="btn pri" type="submit">Unlock</button></form><p class="note" id="ghErr" style="color:#c0262d;margin:8px 0 0"></p>`}
-  else if(GH&&canEdit){g.hidden=false;g.innerHTML=`<span class="note">Changes save to your site and go live in about a minute.</span> <button class="mini-btn" id="ghOut" style="margin-inline-start:10px">Lock admin on this device</button>`}
+  else if(GH&&canEdit){g.hidden=false;g.innerHTML=`<div class="srow" style="flex-wrap:wrap"><span class="note" style="flex:1 1 260px">Make all your changes, then tap Publish once. Each publish counts as one Netlify deploy and goes live in about a minute.</span><button class="btn pri" id="ghPub" style="background:var(--acc);border-color:var(--acc)"></button><button class="mini-btn" id="ghOut">Lock admin</button></div>`;setTimeout(pubUI,0)}
   else if(!db){g.hidden=false;g.textContent='Sign in to claude.ai to manage the store. Changes save to the store’s shared data, which needs a signed-in session.'}
   else if(!canEdit){g.hidden=false;g.textContent='You can view these settings, but only the store owner and people added as Editors can change them.'}
   else if(!isReady()){g.hidden=false;g.textContent='Loading store settings…'}
@@ -789,7 +803,7 @@ function renderAdmin(){
     <label>Extra cost for Pro Max (KWD)<input type="number" id="pMax" min="0" step="0.05" value="${CFG.maxExtra}"${dis}></label></div></div>
     <div class="acard"><h3>Cover colors</h3><span class="note">Cost is for the cover with its 5 stickers. Turn a color off to show it as sold out. Add a real photo of each cover to replace the drawing in the store.</span>
     <div class="scroll"><table class="ctab"><thead><tr><th>Color</th><th>Cost (KWD)</th><th>In stock</th><th>Price</th><th>Pro Max price</th><th>Cover photo</th></tr></thead><tbody>
-    ${Object.entries(COLORS).map(([k,c])=>`<tr><td><span class="sw-dot" style="background:${c[2]}"></span><b>${c[0]}</b></td><td><input type="number" min="0" step="0.05" data-cc="${k}" value="${CFG.colors[k].cost}" style="max-width:130px"${dis}></td><td><label class="tg"><input type="checkbox" data-co="${k}"${CFG.colors[k].on?' checked':''}${dis} aria-label="${c[0]} in stock"></label></td><td><b>${sell(CFG.colors[k].cost).toFixed(3)}</b></td><td>${sell(CFG.colors[k].cost+CFG.maxExtra).toFixed(3)}</td><td><div class="phc">${CFG.colors[k].photo?`<img class="cthumb" src="${esc(CFG.colors[k].photo)}" alt="">`:''}${editable()&&assets?`<label class="lbtn" for="cam-${k}">Take photo</label><input type="file" id="cam-${k}" data-cphoto="${k}" accept="image/*" capture="environment" hidden><label class="lbtn" for="up-${k}">Upload</label><input type="file" id="up-${k}" data-cphoto="${k}" accept="image/*" hidden>${CFG.colors[k].photo?`<button class="mini-btn warn" data-crm="${k}">Use drawing</button>`:''}`:(CFG.colors[k].photo?'':'<span class="note">Drawing</span>')}</div></td></tr>`).join('')}
+    ${Object.entries(COLORS).map(([k,c])=>`<tr><td><span class="sw-dot" style="background:${c[2]}"></span><b>${c[0]}</b></td><td><input type="number" min="0" step="0.05" data-cc="${k}" value="${CFG.colors[k].cost}" style="max-width:130px"${dis}></td><td><label class="tg"><input type="checkbox" data-co="${k}"${CFG.colors[k].on?' checked':''}${dis} aria-label="${c[0]} in stock"></label></td><td><b>${sell(CFG.colors[k].cost).toFixed(3)}</b></td><td>${sell(CFG.colors[k].cost+CFG.maxExtra).toFixed(3)}</td><td><div class="phc">${CFG.colors[k].photo?`<img class="cthumb" src="${esc(imgSrc(CFG.colors[k].photo))}" alt="">`:''}${editable()&&assets?`<label class="lbtn" for="cam-${k}">Take photo</label><input type="file" id="cam-${k}" data-cphoto="${k}" accept="image/*" capture="environment" hidden><label class="lbtn" for="up-${k}">Upload</label><input type="file" id="up-${k}" data-cphoto="${k}" accept="image/*" hidden>${CFG.colors[k].photo?`<button class="mini-btn warn" data-crm="${k}">Use drawing</button>`:''}`:(CFG.colors[k].photo?'':'<span class="note">Drawing</span>')}</div></td></tr>`).join('')}
     </tbody></table></div></div>`;
   }
   if(aTab=='cats'){
@@ -829,7 +843,7 @@ function renderAdmin(){
   $('#aBody').innerHTML=h;
 }
 $('#aGate').addEventListener('submit',async e=>{if(e.target.id!='ghForm')return;e.preventDefault();const k=$('#ghKey').value.trim();if(!k)return;$('#ghErr').textContent='Checking…';const err=await ghConnect(k);if(err){$('#ghErr').textContent=err;return}renderAdmin()});
-$('#aGate').addEventListener('click',e=>{if(e.target.id=='ghOut')ghForget()});
+$('#aGate').addEventListener('click',e=>{if(e.target.id=='ghOut'){if(ghDirty&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Unpublished changes will be lost. Tap again';return}ghDirty=false;pendFiles.clear();pendDel.clear();ghForget()}if(e.target.id=='ghPub')ghPublish()});
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;aTab=b.dataset.tab;delArm='';renderAdmin()});
 const A=$('#aBody');
 A.addEventListener('input',e=>{if(e.target.id=='nEn')nDraft.en=e.target.value;if(e.target.id=='nAr')nDraft.ar=e.target.value});

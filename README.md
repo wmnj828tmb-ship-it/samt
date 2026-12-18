@@ -8,4 +8,4 @@ The Samt Cases website: aluminum iPhone covers with five metal stickers, in Engl
 
 ## Store admin
 
-Open your site with `#admin` at the end (for example `https://yourdomain.com/#admin`) and unlock it with a GitHub fine-grained key that has **Contents: Read and write** on `samt` only. The key stays in that browser. Changes are saved to `catalog.json` and photos to `media/`; Netlify puts them live in about a minute.
+Open your site with `#admin` at the end (for example `https://yourdomain.com/#admin`) and unlock it with a GitHub fine-grained key that has **Contents: Read and write** on `samt` only. The key stays in that browser. Make your changes, then tap **Publish** once: everything (settings in `catalog.json`, photos in `media/`) goes out as one deploy and is live in about a minute.
