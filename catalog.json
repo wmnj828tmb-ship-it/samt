@@ -74,5 +74,24 @@
    "on": true
   }
  },
- "stickers": {}
+ "stickers": {
+  "sfcw8veik": {
+   "cat": "sports",
+   "en": "Sticker 3",
+   "ar": "ملصق 3",
+   "order": 1797616364173,
+   "on": true,
+   "img": "media/ms5f6qj5h.png",
+   "asset": "media/ms5f6qj5h.png"
+  },
+  "sqfaojyd2": {
+   "cat": "sports",
+   "en": "Sticker 4",
+   "ar": "ملصق 4",
+   "order": 1797616364388,
+   "on": true,
+   "img": "media/mj201o4lr.png",
+   "asset": "media/mj201o4lr.png"
+  }
+ }
 }
