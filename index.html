@@ -335,7 +335,7 @@ body.adm main,body.adm footer,body.adm #cartBtn,body.adm #langBtn,body.adm .nav 
 <section class="band admin" id="admin" hidden>
   <div class="wrap">
     <div class="ahead"><h2>Store admin</h2><span class="note" id="aStatus" role="status"></span><a class="btn" href="#build">Back to store</a></div>
-    <p class="gate" id="aGate" hidden></p>
+    <div class="gate" id="aGate" hidden></div>
     <div class="tabs" id="aTabs" role="tablist"></div>
     <div id="aBody"></div>
   </div>
@@ -507,7 +507,7 @@ const BASE_STK={};BASE_CATS.forEach(c=>c.keys.forEach((k,i)=>{const d=DEFS[k];if
 /* Store data paths only allow plain characters, so built-in keys like Arabic letters are encoded. */
 const did=k=>k.replace(/[^A-Za-z0-9_-]/g,c=>'u'+c.codePointAt(0).toString(16));
 const CUSTOM=/^s[a-z0-9]{6,}$/;
-const okImg=v=>typeof v=='string'&&/^\/_blob\/[A-Za-z0-9._-]+$/.test(v);
+const okImg=v=>typeof v=='string'&&(/^\/_blob\/[A-Za-z0-9._-]+$/.test(v)||/^media\/[a-z0-9-]+\.png$/.test(v));
 const str=(v,n=60)=>typeof v=='string'?v.slice(0,n):'';
 
 let catDocs={}, stkDocs={}, STK={}, CATV=[], CATALL=[];
@@ -679,6 +679,10 @@ $('#mclose').onclick=()=>$('#modal').hidden=true;
 
 /* ================= Shared store data + admin ================= */
 let pendingStk=null, pendingUrl='', nDraft={en:'',ar:'',cat:''};
+/* On claude.ai the store uses Claude's shared data. On your own domain it reads catalog.json from GitHub,
+   and the admin saves straight to GitHub with the owner's key, so Netlify puts changes live. */
+const REPO='wmnj828tmb-ship-it/samt', GH=!window.claude, TOKKEY='samt_gh_key';
+let ghTok='', ghSaving=null;
 let db=null, assets=null, canEdit=false, ready={cfg:false,cats:false,stk:false}, aTab='prices', aCat='', delArm='', pendingRender=false;
 const isReady=()=>ready.cfg&&ready.cats&&ready.stk;
 function applyCfg(d){
@@ -694,7 +698,44 @@ function applyCfg(d){
   CFG=c;
 }
 function refresh(){rebuild();if(st){all();drawCart()}if(location.hash=='#admin')renderAdmin()}
+async function ghApi(path,opt={}){
+  const res=await fetch('https://api.github.com/repos/'+REPO+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github+json',...(opt.body?{'Content-Type':'application/json'}:{})}});
+  if(res.status==404&&(!opt.method||opt.method=='GET'))return null;
+  if(!res.ok){const e=new Error(res.status==401?'Your GitHub key was refused. Unlock again with a new key.':res.status==403?'Your GitHub key can’t save to the samt folder. Check its permissions.':res.status==409?'GitHub was busy. Try the change again.':'GitHub didn’t accept the change ('+res.status+').');e.status=res.status;throw e}
+  return res.status==204?{}:res.json();
+}
+const b64=str=>btoa(unescape(encodeURIComponent(str)));
+const blobB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=()=>rej(new Error('Couldn’t read that image.'));r.readAsDataURL(blob)});
+let ghChain=Promise.resolve();
+const ghSerial=fn=>{const p=ghChain.then(fn);ghChain=p.catch(()=>{});return p};
+async function ghPut(path,content,msg){const cur=await ghApi('/contents/'+path+'?ref=main');return ghApi('/contents/'+path,{method:'PUT',body:JSON.stringify({message:msg,content,branch:'main',...(cur&&cur.sha?{sha:cur.sha}:{})})})}
+async function ghDel(path){const cur=await ghApi('/contents/'+path+'?ref=main');if(cur&&cur.sha)await ghApi('/contents/'+path,{method:'DELETE',body:JSON.stringify({message:'Remove '+path,sha:cur.sha,branch:'main'})})}
+function ghCommitSoon(){
+  status('Saving…');clearTimeout(ghSaving);
+  ghSaving=setTimeout(()=>ghSerial(async()=>{
+    const data={config:CFG,cats:catDocs,stickers:stkDocs};
+    try{await ghPut('catalog.json',b64(JSON.stringify(data,null,1)),'Update store settings');status('Saved. Live on the site in about a minute.')}
+    catch(e){status(e.message||'Couldn’t save. Try again.');if(e.status==401)ghForget()}
+  }),1200);
+}
+function ghForget(){ghTok='';canEdit=false;assets=null;try{localStorage.removeItem(TOKKEY)}catch(e){}$('#admLink').hidden=true;renderAdmin()}
+async function ghConnect(tok){
+  ghTok=tok;
+  try{const r=await ghApi('');if(!r||!r.permissions||!r.permissions.push)throw new Error('This key can’t save to the samt folder. Give it Contents: Read and write access to samt.')}
+  catch(e){ghTok='';canEdit=false;return e.message||'That key didn’t work.'}
+  canEdit=true;try{localStorage.setItem(TOKKEY,tok)}catch(e){}
+  assets={upload:async f=>{const path='media/'+rid('m')+'.png';const data=await blobB64(f);await ghSerial(()=>ghPut(path,data,'Add image'));return {id:path,url:path}},
+          delete:id=>/^media\/[a-z0-9-]+\.png$/.test(id)?ghSerial(()=>ghDel(id)):Promise.resolve()};
+  $('#admLink').hidden=false;return '';
+}
 async function connect(){
+  if(GH){
+    try{const res=await fetch('catalog.json',{cache:'no-store'});if(res.ok){const d=await res.json();applyCfg(d&&d.config);catDocs=d&&d.cats&&typeof d.cats=='object'?d.cats:{};stkDocs=d&&d.stickers&&typeof d.stickers=='object'?d.stickers:{}}}catch(e){}
+    ready={cfg:true,cats:true,stk:true};
+    let tok='';try{tok=localStorage.getItem(TOKKEY)||''}catch(e){}
+    if(tok)await ghConnect(tok);
+    refresh();return;
+  }
   try{db=await window.claude?.use?.('db')}catch(e){db=null}
   try{const u=await window.claude?.use?.('user');canEdit=u?!!(await u.canEdit()):false}catch(e){canEdit=false}
   if(canEdit){try{assets=await window.claude.use('assets')}catch(e){assets=null}}
@@ -711,25 +752,29 @@ async function connect(){
 /* one write at a time per document */
 const chains={};let inflight=0;
 function write(path,fn){inflight++;status('Saving…');const p=(chains[path]||Promise.resolve()).then(fn).then(()=>{if(--inflight===0)status('All changes saved')},e=>{inflight--;status(e&&e.code=='quota_exceeded'?'Storage is full. Delete some uploaded stickers.':'Couldn’t save. Check your connection and try again.');throw e});chains[path]=p.catch(()=>{});return p}
-const saveCfg=()=>write('config/store',()=>db.doc('config/store').set(JSON.parse(JSON.stringify(CFG))));
-const saveCat=c=>write('cats/'+c.id,()=>db.doc('cats/'+c.id).set({en:c.en,ar:c.ar,aud:c.aud,order:c.order,on:c.on}));
-const saveStk=s=>{const id=s.custom?s.k:did(s.k),d={cat:s.cat,en:s.en,ar:s.ar,order:s.order,on:s.on};if(s.custom){d.img=s.img;d.asset=s.asset}return write('stickers/'+id,()=>db.doc('stickers/'+id).set(d))};
+const saveCfg=()=>GH?(ghCommitSoon(),Promise.resolve()):write('config/store',()=>db.doc('config/store').set(JSON.parse(JSON.stringify(CFG))));
+const saveCat=c=>{const d={en:c.en,ar:c.ar,aud:c.aud,order:c.order,on:c.on};if(GH){catDocs[c.id]=d;ghCommitSoon();return Promise.resolve()}return write('cats/'+c.id,()=>db.doc('cats/'+c.id).set(d))};
+const delCat=id=>{delete catDocs[id];if(GH){ghCommitSoon();return Promise.resolve()}return write('cats/'+id,()=>db.doc('cats/'+id).delete())};
+const delStk=id=>{delete stkDocs[id];if(GH){ghCommitSoon();return Promise.resolve()}return write('stickers/'+id,()=>db.doc('stickers/'+id).delete())};
+const saveStk=s=>{const id=s.custom?s.k:did(s.k),d={cat:s.cat,en:s.en,ar:s.ar,order:s.order,on:s.on};if(s.custom){d.img=s.img;d.asset=s.asset}if(GH){stkDocs[id]=d;ghCommitSoon();return Promise.resolve()}return write('stickers/'+id,()=>db.doc('stickers/'+id).set(d))};
 function status(m){const e=$('#aStatus');if(e)e.textContent=m}
 const rid=p=>p+Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>'abcdefghijklmnopqrstuvwxyz0123456789'[b%36]).join('');
 
 function route(){
-  const a=location.hash=='#admin'&&!!window.claude;document.body.classList.toggle('adm',a);$('#admin').hidden=!a;
+  const a=location.hash=='#admin';document.body.classList.toggle('adm',a);$('#admin').hidden=!a;
   if(a){renderAdmin();scrollTo(0,0)}
 }
 addEventListener('hashchange',route);
 
-const editable=()=>db&&canEdit&&isReady();
+const editable=()=>(db||GH)&&canEdit&&isReady();
 function renderAdmin(){
   if(!$('#admin')||$('#admin').hidden)return;
   const ae=document.activeElement;if(ae&&$('#aBody').contains(ae)&&/INPUT|SELECT/.test(ae.tagName)&&ae.type!='checkbox'){pendingRender=true;return}
   pendingRender=false;
   const g=$('#aGate');
-  if(!db){g.hidden=false;g.textContent='Sign in to claude.ai to manage the store. Changes save to the store’s shared data, which needs a signed-in session.'}
+  if(GH&&!canEdit){g.hidden=false;g.innerHTML=`<strong>Unlock the admin</strong><p class="note" style="margin:6px 0 12px">Paste your GitHub key for the samt folder. It stays only in this browser. To make one: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Choose <b>Only select repositories: samt</b>, then under Repository permissions set <b>Contents: Read and write</b>.</p><form id="ghForm" class="addrow" style="margin:0"><input type="password" id="ghKey" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub key"><button class="btn pri" type="submit">Unlock</button></form><p class="note" id="ghErr" style="color:#c0262d;margin:8px 0 0"></p>`}
+  else if(GH&&canEdit){g.hidden=false;g.innerHTML=`<span class="note">Changes save to your site and go live in about a minute.</span> <button class="mini-btn" id="ghOut" style="margin-inline-start:10px">Lock admin on this device</button>`}
+  else if(!db){g.hidden=false;g.textContent='Sign in to claude.ai to manage the store. Changes save to the store’s shared data, which needs a signed-in session.'}
   else if(!canEdit){g.hidden=false;g.textContent='You can view these settings, but only the store owner and people added as Editors can change them.'}
   else if(!isReady()){g.hidden=false;g.textContent='Loading store settings…'}
   else g.hidden=true;
@@ -783,6 +828,8 @@ function renderAdmin(){
   }
   $('#aBody').innerHTML=h;
 }
+$('#aGate').addEventListener('submit',async e=>{if(e.target.id!='ghForm')return;e.preventDefault();const k=$('#ghKey').value.trim();if(!k)return;$('#ghErr').textContent='Checking…';const err=await ghConnect(k);if(err){$('#ghErr').textContent=err;return}renderAdmin()});
+$('#aGate').addEventListener('click',e=>{if(e.target.id=='ghOut')ghForget()});
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;aTab=b.dataset.tab;delArm='';renderAdmin()});
 const A=$('#aBody');
 A.addEventListener('input',e=>{if(e.target.id=='nEn')nDraft.en=e.target.value;if(e.target.id=='nAr')nDraft.ar=e.target.value});
@@ -793,7 +840,7 @@ A.addEventListener('change',e=>{
   if(x.id=='nCat'){nDraft.cat=x.value;return}
   if('sphoto' in x.dataset&&x.files[0]){const file=x.files[0];x.value='';openStudio(file,'sticker',blob=>{pendingStk=blob;if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl=URL.createObjectURL(blob);renderAdmin()});return}
   if(x.dataset.cphoto&&x.files[0]){const k=x.dataset.cphoto,file=x.files[0];x.value='';openStudio(file,'case',async blob=>{
-    status('Uploading photo…');try{const up=await assets.upload(new File([blob],'cover-'+k+'.png',{type:'image/png'}));const old=CFG.colors[k].photoAsset;CFG.colors[k].photo='/_blob/'+up.id;CFG.colors[k].photoAsset=up.id;await saveCfg();if(old)assets.delete(old).catch(()=>{});refresh();toast('Cover photo saved.',true)}catch(err){status('');toast(err&&err.message?err.message:'Upload failed. Try again.',true)}});return}
+    status('Uploading photo…');try{const up=await assets.upload(new File([blob],'cover-'+k+'.png',{type:'image/png'}));const old=CFG.colors[k].photoAsset;CFG.colors[k].photo=up.url||('/_blob/'+up.id);CFG.colors[k].photoAsset=up.id;await saveCfg();if(old)assets.delete(old).catch(()=>{});refresh();toast('Cover photo saved.',true)}catch(err){status('');toast(err&&err.message?err.message:'Upload failed. Try again.',true)}});return}
   const num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>=0?Math.round(n*1000)/1000:null};
   if(x.id=='pMarkup'){const n=num(x.value);if(n&&n>=1){CFG.markup=n;saveCfg()}renderAdmin();return}
   if(x.id=='pStep'){CFG.step=+x.value;saveCfg();renderAdmin();return}
@@ -812,15 +859,15 @@ A.addEventListener('click',async e=>{
   if(b.dataset.mv){const row=b.closest('[data-cat]'),i=CATALL.findIndex(c=>c.id===row.dataset.cat),j=i+ +b.dataset.mv;if(j<0||j>=CATALL.length)return;
     const list=CATALL.slice();[list[i],list[j]]=[list[j],list[i]];list.forEach((c,n)=>{if(c.order!==n*10){c.order=n*10;saveCat(c)}});CATALL=list;renderAdmin();return}
   if(b.id=='addCat'){const id=rid('c'),c={id,en:'New category',ar:'فئة جديدة',aud:'all',order:(CATALL.at(-1)?.order||0)+10,on:false};catDocs[id]={...c};rebuild();saveCat(c);renderAdmin();toast('Category added. Name it, add stickers, then switch it on.',true);return}
-  if(b.dataset.delcat){const id=b.dataset.delcat;if(delArm!==id){delArm=id;renderAdmin();return}delArm='';write('cats/'+id,()=>db.doc('cats/'+id).delete());delete catDocs[id];rebuild();renderAdmin();return}
+  if(b.dataset.delcat){const id=b.dataset.delcat;if(delArm!==id){delArm=id;renderAdmin();return}delArm='';delCat(id);rebuild();renderAdmin();return}
   if(b.dataset.delstk){const id=b.dataset.delstk,s=STK[id];if(!s||!s.custom)return;if(delArm!==id){delArm=id;renderAdmin();return}delArm='';
-    write('stickers/'+id,()=>db.doc('stickers/'+id).delete()).then(()=>{if(s.asset&&assets)assets.delete(s.asset).catch(()=>{})},()=>{});delete stkDocs[id];rebuild();renderAdmin();return}
+    delStk(id).then(()=>{if(s.asset&&assets)assets.delete(s.asset).catch(()=>{})},()=>{});rebuild();renderAdmin();return}
   if(b.id=='addStk'){
     const en=$('#nEn').value.trim(),ar=$('#nAr').value.trim(),c=$('#nCat').value;
     if(!pendingStk){toast('Take or choose a photo first.',true);return}if(!en||!ar){toast('Add both an English and an Arabic name.',true);return}
     const f=new File([pendingStk],'sticker.png',{type:'image/png'});
     b.disabled=true;b.textContent='Uploading…';
-    try{const up=await assets.upload(f);const id=rid('s'),s={k:id,custom:true,img:'/_blob/'+up.id,asset:up.id,cat:c,en,ar,order:Date.now(),on:true};
+    try{const up=await assets.upload(f);const id=rid('s'),s={k:id,custom:true,img:up.url||('/_blob/'+up.id),asset:up.id,cat:c,en,ar,order:Date.now(),on:true};
       stkDocs[id]={...s};aCat=c;pendingStk=null;if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl='';nDraft={en:'',ar:'',cat:''};rebuild();await saveStk(s);toast('Sticker added to the store.',true);renderAdmin()}
     catch(err){b.disabled=false;b.textContent='Upload sticker';toast(err&&err.message?err.message:'Upload failed. Try again.',true)}
     return}
