@@ -361,6 +361,13 @@ body.adm main,body.adm footer,body.adm #cartBtn,body.adm #langBtn,body.adm .nav 
 .lbtn{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 14px;display:inline-flex!important;align-items:center;cursor:pointer;color:var(--ink)!important;font-size:15px}
 .cthumb{width:34px;height:68px;object-fit:contain;vertical-align:middle;border-radius:6px}
 .phc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbtn.shoot{background:var(--acc);border-color:var(--acc);color:#fff!important;min-height:48px;padding:0 22px}
+.fresh{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}
+.fcard{border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:4px;justify-items:center;text-align:center;font-size:14px}
+.fcard.warnc{border-color:#e8a23a}
+.fcard .chk{min-height:0;width:96px;height:96px;padding:6px}.fcard .chk img{width:84px;height:84px;object-fit:contain}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:spn .8s linear infinite;vertical-align:-2px}
+@keyframes spn{to{transform:rotate(360deg)}}
 .case>img.cimg{width:100%;height:100%;display:block;position:relative;filter:drop-shadow(0 22px 30px rgba(30,34,48,.24)) drop-shadow(0 3px 6px rgba(30,34,48,.14))}
 .mini>img.cimg,.how .art img.cimg{width:100%;height:100%;display:block;object-fit:fill}
 </style>
@@ -682,7 +689,7 @@ $('#ckForm').addEventListener('submit',e=>{
 $('#mclose').onclick=()=>$('#modal').hidden=true;
 
 /* ================= Shared store data + admin ================= */
-let pendingStk=null, pendingUrl='', nDraft={en:'',ar:'',cat:''};
+let nDraft={en:'',ar:'',cat:''};
 /* On claude.ai the store uses Claude's shared data. On your own domain it reads catalog.json from GitHub,
    and the admin saves straight to GitHub with the owner's key, so Netlify puts changes live. */
 const REPO='wmnj828tmb-ship-it/samt', GH=!window.claude, TOKKEY='samt_gh_key';
@@ -717,23 +724,34 @@ async function ghDel(path){const cur=await ghApi('/contents/'+path+'?ref=main');
 /* Edits collect as a draft; Publish sends them (catalog + photos) to GitHub as one change = one Netlify deploy. */
 let ghDirty=false;const pendFiles=new Map(),pendDel=new Set(),pendUrls={};
 const imgSrc=p=>pendUrls[p]||p;
-function ghCommitSoon(){ghDirty=true;pubUI()}
-function pubUI(){const b=$('#ghPub');if(b){b.disabled=!ghDirty;b.textContent=ghDirty?'Publish changes':'Everything is published'}status(ghDirty?'Unpublished changes':'')}
+/* Changes publish by themselves 3 minutes after the last edit, so a whole photo session goes out as one deploy. */
+const AUTO_MS=180000;let ghVer=0,pubTimer=0,pubAt=0,pubTick=0,publishing=false,cutting=0;
+function ghCommitSoon(){ghDirty=true;ghVer++;schedulePub();pubUI()}
+function schedulePub(){clearTimeout(pubTimer);pubAt=Date.now()+AUTO_MS;pubTimer=setTimeout(()=>{if(cutting||!$('#studio').hidden){schedulePub();return}ghPublish()},AUTO_MS);if(!pubTick)pubTick=setInterval(pubUI,1000)}
+function pubUI(){
+  const b=$('#ghPub'),n=$('#ghNote');
+  if(!ghDirty&&!publishing&&pubTick){clearInterval(pubTick);pubTick=0}
+  if(b){b.disabled=!ghDirty||publishing;b.textContent=publishing?'Publishing…':ghDirty?'Publish now':'Everything is live'}
+  if(n){const left=Math.max(0,Math.ceil((pubAt-Date.now())/1000));n.textContent=publishing?'Sending your changes to the store…':ghDirty?`Your changes go live by themselves in ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}. Keep adding photos: they all go out together.`:'Everything is live. Just take photos: the store cuts them out, adds them and publishes by itself.'}
+}
 async function ghPublish(){
-  if(!ghDirty)return;const b=$('#ghPub');if(b){b.disabled=true;b.textContent='Publishing…'}status('Publishing…');
+  if(!ghDirty||publishing)return;publishing=true;clearTimeout(pubTimer);pubUI();status('Publishing…');
+  const v=ghVer,files=new Map(pendFiles),dels=new Set(pendDel);
   try{await ghSerial(async()=>{
     const ref=await ghApi('/git/ref/heads/main'),head=ref.object.sha,base=(await ghApi('/git/commits/'+head)).tree.sha,tree=[];
-    for(const [path,data] of pendFiles){const bl=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:data,encoding:'base64'})});tree.push({path,mode:'100644',type:'blob',sha:bl.sha})}
+    for(const [path,data] of files){const bl=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:data,encoding:'base64'})});tree.push({path,mode:'100644',type:'blob',sha:bl.sha})}
     const cat=await ghApi('/git/blobs',{method:'POST',body:JSON.stringify({content:JSON.stringify({config:CFG,cats:catDocs,stickers:stkDocs},null,1),encoding:'utf-8'})});
     tree.push({path:'catalog.json',mode:'100644',type:'blob',sha:cat.sha});
-    const files=(await ghApi('/git/trees/'+base+'?recursive=1')).tree.map(x=>x.path);
-    pendDel.forEach(p=>{if(files.includes(p))tree.push({path:p,mode:'100644',type:'blob',sha:null})});
+    const have=(await ghApi('/git/trees/'+base+'?recursive=1')).tree.map(x=>x.path);
+    dels.forEach(p=>{if(have.includes(p))tree.push({path:p,mode:'100644',type:'blob',sha:null})});
     const nt=await ghApi('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base,tree})});
     const c=await ghApi('/git/commits',{method:'POST',body:JSON.stringify({message:'Update store from admin',tree:nt.sha,parents:[head]})});
     await ghApi('/git/refs/heads/main',{method:'PATCH',body:JSON.stringify({sha:c.sha})});
   });
-  pendFiles.clear();pendDel.clear();ghDirty=false;pubUI();status('Published. Live on the site in about a minute.');toast('Published. Live in about a minute.',true)}
-  catch(e){if(b){b.disabled=false;b.textContent='Publish changes'}status(e.message||'Couldn’t publish. Try again.');if(e.status==401)ghForget()}
+  files.forEach((_,p)=>pendFiles.delete(p));dels.forEach(p=>pendDel.delete(p));publishing=false;
+  if(ghVer===v)ghDirty=false;else schedulePub();
+  pubUI();status('Published. Live on the site in about a minute.');toast('Published. Live in about a minute.',true)}
+  catch(e){publishing=false;status((e.message||'Couldn’t publish.')+' Trying again in 3 minutes.');if(e.status==401||e.status==403){clearTimeout(pubTimer);if(e.status==401)ghForget()}else schedulePub();pubUI()}
 }
 addEventListener('beforeunload',e=>{if(GH&&ghDirty){e.preventDefault();e.returnValue=''}});
 function ghForget(){ghTok='';canEdit=false;assets=null;try{localStorage.removeItem(TOKKEY)}catch(e){}$('#admLink').hidden=true;renderAdmin()}
@@ -742,8 +760,8 @@ async function ghConnect(tok){
   try{const r=await ghApi('');if(!r||!r.permissions||!r.permissions.push)throw new Error('This key can’t save to the samt folder. Give it Contents: Read and write access to samt.')}
   catch(e){ghTok='';canEdit=false;return e.message||'That key didn’t work.'}
   canEdit=true;try{localStorage.setItem(TOKKEY,tok)}catch(e){}
-  assets={upload:async f=>{const path='media/'+rid('m')+'.png';pendFiles.set(path,await blobB64(f));pendUrls[path]=URL.createObjectURL(f);ghDirty=true;pubUI();return {id:path,url:path}},
-          delete:async id=>{if(!/^media\/[a-z0-9-]+\.png$/.test(id))return;if(pendFiles.has(id))pendFiles.delete(id);else pendDel.add(id);ghDirty=true;pubUI()}};
+  assets={upload:async f=>{const path='media/'+rid('m')+'.png';pendFiles.set(path,await blobB64(f));pendUrls[path]=URL.createObjectURL(f);ghCommitSoon();return {id:path,url:path}},
+          delete:async id=>{if(!/^media\/[a-z0-9-]+\.png$/.test(id))return;if(pendFiles.has(id))pendFiles.delete(id);else pendDel.add(id);ghCommitSoon()}};
   $('#admLink').hidden=false;return '';
 }
 async function connect(){
@@ -791,7 +809,7 @@ function renderAdmin(){
   pendingRender=false;
   const g=$('#aGate');
   if(GH&&!canEdit){g.hidden=false;g.innerHTML=`<strong>Unlock the admin</strong><p class="note" style="margin:6px 0 12px">Paste your GitHub key for the samt folder. It stays only in this browser. To make one: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token. Choose <b>Only select repositories: samt</b>, then under Repository permissions set <b>Contents: Read and write</b>.</p><form id="ghForm" class="addrow" style="margin:0"><input type="password" id="ghKey" autocomplete="off" placeholder="github_pat_…" aria-label="GitHub key"><button class="btn pri" type="submit">Unlock</button></form><p class="note" id="ghErr" style="color:#c0262d;margin:8px 0 0"></p>`}
-  else if(GH&&canEdit){g.hidden=false;g.innerHTML=`<div class="srow" style="flex-wrap:wrap"><span class="note" style="flex:1 1 260px">Make all your changes, then tap Publish once. Each publish counts as one Netlify deploy and goes live in about a minute.</span><button class="btn pri" id="ghPub" style="background:var(--acc);border-color:var(--acc)"></button><button class="mini-btn" id="ghOut">Lock admin</button></div>`;setTimeout(pubUI,0)}
+  else if(GH&&canEdit){g.hidden=false;g.innerHTML=`<div class="srow" style="flex-wrap:wrap"><span class="note" id="ghNote" style="flex:1 1 260px"></span><button class="btn pri" id="ghPub" style="background:var(--acc);border-color:var(--acc)"></button><button class="mini-btn" id="ghOut">Lock admin</button></div>`;setTimeout(pubUI,0)}
   else if(!db){g.hidden=false;g.textContent='Sign in to claude.ai to manage the store. Changes save to the store’s shared data, which needs a signed-in session.'}
   else if(!canEdit){g.hidden=false;g.textContent='You can view these settings, but only the store owner and people added as Editors can change them.'}
   else if(!isReady()){g.hidden=false;g.textContent='Loading store settings…'}
@@ -805,9 +823,9 @@ function renderAdmin(){
     <div class="fgrid"><label>Markup (× cost)<input type="number" id="pMarkup" min="1" step="0.1" value="${CFG.markup}"${dis}></label>
     <label>Round prices up to<select id="pStep"${dis}>${[0.1,0.25,0.5,1].map(v=>`<option value="${v}"${v===CFG.step?' selected':''}>${v.toFixed(3)} KWD</option>`).join('')}</select></label>
     <label>Extra cost for Pro Max (KWD)<input type="number" id="pMax" min="0" step="0.05" value="${CFG.maxExtra}"${dis}></label></div></div>
-    <div class="acard"><h3>Cover colors</h3><span class="note">Cost is for the cover with its 5 stickers. Turn a color off to show it as sold out. Add a real photo of each cover to replace the drawing in the store.</span>
+    <div class="acard"><h3>Cover colors</h3><span class="note">Cost is for the cover with its 5 stickers. Turn a color off to show it as sold out. For a cover photo, lay the cover back-up on a plain surface that contrasts with it and tap Take photo: the store cuts it out, stands it upright and swaps it in for the drawing.</span>
     <div class="scroll"><table class="ctab"><thead><tr><th>Color</th><th>Cost (KWD)</th><th>In stock</th><th>Price</th><th>Pro Max price</th><th>Cover photo</th></tr></thead><tbody>
-    ${Object.entries(COLORS).map(([k,c])=>`<tr><td><span class="sw-dot" style="background:${c[2]}"></span><b>${c[0]}</b></td><td><input type="number" min="0" step="0.05" data-cc="${k}" value="${CFG.colors[k].cost}" style="max-width:130px"${dis}></td><td><label class="tg"><input type="checkbox" data-co="${k}"${CFG.colors[k].on?' checked':''}${dis} aria-label="${c[0]} in stock"></label></td><td><b>${sell(CFG.colors[k].cost).toFixed(3)}</b></td><td>${sell(CFG.colors[k].cost+CFG.maxExtra).toFixed(3)}</td><td><div class="phc">${CFG.colors[k].photo?`<img class="cthumb" src="${esc(imgSrc(CFG.colors[k].photo))}" alt="">`:''}${editable()&&assets?`<label class="lbtn" for="cam-${k}">Take photo</label><input type="file" id="cam-${k}" data-cphoto="${k}" accept="image/*" capture="environment" hidden><label class="lbtn" for="up-${k}">Upload</label><input type="file" id="up-${k}" data-cphoto="${k}" accept="image/*" hidden>${CFG.colors[k].photo?`<button class="mini-btn warn" data-crm="${k}">Use drawing</button>`:''}`:(CFG.colors[k].photo?'':'<span class="note">Drawing</span>')}</div></td></tr>`).join('')}
+    ${Object.entries(COLORS).map(([k,c])=>`<tr><td><span class="sw-dot" style="background:${c[2]}"></span><b>${c[0]}</b></td><td><input type="number" min="0" step="0.05" data-cc="${k}" value="${CFG.colors[k].cost}" style="max-width:130px"${dis}></td><td><label class="tg"><input type="checkbox" data-co="${k}"${CFG.colors[k].on?' checked':''}${dis} aria-label="${c[0]} in stock"></label></td><td><b>${sell(CFG.colors[k].cost).toFixed(3)}</b></td><td>${sell(CFG.colors[k].cost+CFG.maxExtra).toFixed(3)}</td><td><div class="phc">${CFG.colors[k].photo?`<img class="cthumb" src="${esc(imgSrc(CFG.colors[k].photo))}" alt="">`:''}${editable()&&assets?`<label class="lbtn" for="cam-${k}">Take photo</label><input type="file" id="cam-${k}" data-cphoto="${k}" accept="image/*" capture="environment" hidden><label class="lbtn" for="up-${k}">Upload</label><input type="file" id="up-${k}" data-cphoto="${k}" accept="image/*" hidden>${shots['c:'+k]?`<button class="mini-btn" data-cfix="${k}">Fix cutout</button>`:''}${CFG.colors[k].photo?`<button class="mini-btn warn" data-crm="${k}">Use drawing</button>`:''}`:(CFG.colors[k].photo?'':'<span class="note">Drawing</span>')}</div></td></tr>`).join('')}
     </tbody></table></div></div>`;
   }
   if(aTab=='cats'){
@@ -823,11 +841,11 @@ function renderAdmin(){
     if(!aCat||!CATALL.some(c=>c.id===aCat))aCat=CATALL[0]?.id||'';
     const list=Object.values(STK).filter(s=>s.cat===aCat).sort((a,b)=>a.order-b.order);
     const catOpts=sel=>CATALL.map(c=>`<option value="${c.id}"${c.id===sel?' selected':''}>${esc(c.en)}</option>`).join('');
-    h=`<div class="acard"><h3>Add a new sticker</h3><span class="note">Take a photo of the real sticker on a plain surface. The studio removes the background, brightens it and centers it. Photo stickers show exactly as photographed, so customers don’t pick a metal for them.</span>
-    <div class="row" style="margin-bottom:14px">${editable()&&assets?`<label class="lbtn" for="nCam">Take photo</label><input type="file" id="nCam" data-sphoto accept="image/*" capture="environment" hidden><label class="lbtn" for="nFile">Choose image</label><input type="file" id="nFile" data-sphoto accept="image/*" hidden>`:''}<span id="nPrev">${pendingUrl?`<span class="chk" style="width:84px;min-height:84px;padding:6px;display:inline-grid"><img src="${pendingUrl}" alt="New sticker" style="width:70px;height:70px;object-fit:contain"></span>`:''}</span></div>
-    <div class="fgrid"><label>English name<input type="text" id="nEn" maxlength="40" value="${esc(nDraft.en)}"${dis}></label><label>Arabic name<input type="text" id="nAr" dir="rtl" maxlength="40" value="${esc(nDraft.ar)}"${dis}></label>
-    <label>Category<select id="nCat"${dis}>${catOpts(nDraft.cat||aCat)}</select></label></div>
-    <div class="addrow"><button class="btn pri" id="addStk"${dis||(assets?'':' disabled')}>Upload sticker</button></div></div>
+    const recent=justAdded.filter(id=>STK[id]);
+    h=`<div class="acard"><h3>Add stickers</h3><span class="note">Choose the collection, then snap each sticker from directly above on a plain surface: white for gold, rose gold and gunmetal, black for silver. The store cuts it out, names it and adds it, then publishes by itself. Rename any sticker below whenever you like.</span>
+    <div class="row" style="margin:14px 0 4px;align-items:end"><label style="flex:1 1 220px">Add to<select id="nCat"${dis}>${catOpts(nDraft.cat||aCat)}</select></label>${editable()&&assets?`<label class="lbtn shoot" for="nCam">Take photo</label><input type="file" id="nCam" data-sphoto accept="image/*" capture="environment" hidden><label class="lbtn" for="nFile">Choose photos</label><input type="file" id="nFile" data-sphoto accept="image/*" multiple hidden>`:''}</div>
+    ${cutting?`<p class="note" role="status"><span class="spin"></span> Cutting out ${cutting} photo${cutting>1?'s':''}…</p>`:''}
+    ${recent.length?`<div class="fresh">${recent.map(id=>{const z=STK[id];return `<div class="fcard${checkMe.has(id)?' warnc':''}"><span class="chk"><img src="${esc(imgSrc(z.img))}" alt=""></span><b>${esc(z.en)}</b><span class="note">${esc(CATALL.find(c=>c.id===z.cat)?.en||'')}</span>${checkMe.has(id)?'<span class="note" style="color:#b4530a">Check the cutout</span>':''}<div class="row" style="gap:6px;justify-content:center">${shots[id]?`<button class="mini-btn" data-sfix="${esc(id)}">Fix cutout</button>`:''}<button class="mini-btn warn" data-delstk="${esc(id)}">${delArm==id?'Tap again':'Delete'}</button></div></div>`}).join('')}</div>`:''}</div>
     <div class="acard"><div class="srow" style="margin-bottom:14px"><h3 style="margin:0">Stickers in</h3><select id="fCat" style="max-width:260px">${catOpts(aCat)}</select></div>
     <div class="sgrid">${list.map(s=>`<div class="scard${s.on?'':' off'}" data-stk="${esc(s.k)}"><div class="pv">${svgS(s.k,'gold')}</div>
       <div class="srow"><label class="tg"><input type="checkbox" data-k="on"${s.on?' checked':''}${dis} aria-label="Show ${esc(s.en)}">Show</label>${s.custom?'<span class="tagc">Uploaded</span>':''}</div>
@@ -846,7 +864,7 @@ function renderAdmin(){
   $('#aBody').innerHTML=h;
 }
 $('#aGate').addEventListener('submit',async e=>{if(e.target.id!='ghForm')return;e.preventDefault();const k=$('#ghKey').value.trim();if(!k)return;$('#ghErr').textContent='Checking…';const err=await ghConnect(k);if(err){$('#ghErr').textContent=err;return}renderAdmin()});
-$('#aGate').addEventListener('click',e=>{if(e.target.id=='ghOut'){if(ghDirty&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Unpublished changes will be lost. Tap again';return}ghDirty=false;pendFiles.clear();pendDel.clear();ghForget()}if(e.target.id=='ghPub')ghPublish()});
+$('#aGate').addEventListener('click',e=>{if(e.target.id=='ghOut'){if(ghDirty&&!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Unpublished changes will be lost. Tap again';return}ghDirty=false;clearTimeout(pubTimer);pendFiles.clear();pendDel.clear();ghForget()}if(e.target.id=='ghPub')ghPublish()});
 $('#aTabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;aTab=b.dataset.tab;delArm='';renderAdmin()});
 const A=$('#aBody');
 A.addEventListener('input',e=>{if(e.target.id=='nEn')nDraft.en=e.target.value;if(e.target.id=='nAr')nDraft.ar=e.target.value});
@@ -854,10 +872,9 @@ A.addEventListener('focusout',()=>setTimeout(()=>{if(pendingRender)renderAdmin()
 A.addEventListener('change',e=>{
   const x=e.target;if(x.id=='fCat'){aCat=x.value;renderAdmin();return}
   if(!editable())return;
-  if(x.id=='nCat'){nDraft.cat=x.value;return}
-  if('sphoto' in x.dataset&&x.files[0]){const file=x.files[0];x.value='';openStudio(file,'sticker',blob=>{pendingStk=blob;if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl=URL.createObjectURL(blob);renderAdmin()});return}
-  if(x.dataset.cphoto&&x.files[0]){const k=x.dataset.cphoto,file=x.files[0];x.value='';openStudio(file,'case',async blob=>{
-    status('Uploading photo…');try{const up=await assets.upload(new File([blob],'cover-'+k+'.png',{type:'image/png'}));const old=CFG.colors[k].photoAsset;CFG.colors[k].photo=up.url||('/_blob/'+up.id);CFG.colors[k].photoAsset=up.id;await saveCfg();if(old)assets.delete(old).catch(()=>{});refresh();toast('Cover photo saved.',true)}catch(err){status('');toast(err&&err.message?err.message:'Upload failed. Try again.',true)}});return}
+  if(x.id=='nCat'){nDraft.cat=x.value;aCat=x.value;renderAdmin();return}
+  if('sphoto' in x.dataset&&x.files.length){const files=[...x.files];x.value='';addStickerPhotos(files);return}
+  if(x.dataset.cphoto&&x.files[0]){const k=x.dataset.cphoto,file=x.files[0];x.value='';coverPhoto(k,file);return}
   const num=v=>{const n=parseFloat(v);return Number.isFinite(n)&&n>=0?Math.round(n*1000)/1000:null};
   if(x.id=='pMarkup'){const n=num(x.value);if(n&&n>=1){CFG.markup=n;saveCfg()}renderAdmin();return}
   if(x.id=='pStep'){CFG.step=+x.value;saveCfg();renderAdmin();return}
@@ -879,21 +896,46 @@ A.addEventListener('click',async e=>{
   if(b.dataset.delcat){const id=b.dataset.delcat;if(delArm!==id){delArm=id;renderAdmin();return}delArm='';delCat(id);rebuild();renderAdmin();return}
   if(b.dataset.delstk){const id=b.dataset.delstk,s=STK[id];if(!s||!s.custom)return;if(delArm!==id){delArm=id;renderAdmin();return}delArm='';
     delStk(id).then(()=>{if(s.asset&&assets)assets.delete(s.asset).catch(()=>{})},()=>{});rebuild();renderAdmin();return}
-  if(b.id=='addStk'){
-    const en=$('#nEn').value.trim(),ar=$('#nAr').value.trim(),c=$('#nCat').value;
-    if(!pendingStk){toast('Take or choose a photo first.',true);return}if(!en||!ar){toast('Add both an English and an Arabic name.',true);return}
-    const f=new File([pendingStk],'sticker.png',{type:'image/png'});
-    b.disabled=true;b.textContent='Uploading…';
-    try{const up=await assets.upload(f);const id=rid('s'),s={k:id,custom:true,img:up.url||('/_blob/'+up.id),asset:up.id,cat:c,en,ar,order:Date.now(),on:true};
-      stkDocs[id]={...s};aCat=c;pendingStk=null;if(pendingUrl)URL.revokeObjectURL(pendingUrl);pendingUrl='';nDraft={en:'',ar:'',cat:''};rebuild();await saveStk(s);toast('Sticker added to the store.',true);renderAdmin()}
-    catch(err){b.disabled=false;b.textContent='Upload sticker';toast(err&&err.message?err.message:'Upload failed. Try again.',true)}
-    return}
+  if(b.dataset.sfix){const id=b.dataset.sfix,sh=shots[id];if(!sh)return;openStudio(sh.src,'sticker',(blob,src,tol)=>replaceSticker(id,blob,src,tol),sh.tol);return}
+  if(b.dataset.cfix){const k=b.dataset.cfix,sh=shots['c:'+k];if(!sh)return;openStudio(sh.src,'case',(blob,src,tol)=>setCover(k,blob,src,tol),sh.tol);return}
   if(b.dataset.crm){const k=b.dataset.crm,old=CFG.colors[k].photoAsset;delete CFG.colors[k].photo;delete CFG.colors[k].photoAsset;saveCfg().then(()=>{if(old)assets&&assets.delete(old).catch(()=>{})},()=>{});refresh();return}
   if(b.id=='addModel'){const v=$('#mNew').value.trim();if(!v)return;if(CFG.models.some(m=>m.name.toLowerCase()===v.toLowerCase())){toast('That model is already listed.',true);return}CFG.models.unshift({name:v.slice(0,60),on:true});saveCfg();refresh();return}
   const mr=b.closest('[data-m]');
   if(mr&&b.dataset.mm){const i=+mr.dataset.m,j=i+ +b.dataset.mm;if(j<0||j>=CFG.models.length)return;[CFG.models[i],CFG.models[j]]=[CFG.models[j],CFG.models[i]];saveCfg();refresh();return}
   if(mr&&'mdel' in b.dataset){if(CFG.models.length<=1){toast('Keep at least one model.',true);return}CFG.models.splice(+mr.dataset.m,1);saveCfg();refresh();return}
 });
+
+/* ================= Photo in, store updated ================= */
+const justAdded=[],checkMe=new Set();
+function nextNum(){let m=0;Object.values(STK).forEach(z=>{const r=/^Sticker (\d+)$/.exec(z.en||'');if(r)m=Math.max(m,+r[1])});return m+1}
+async function addStickerPhotos(files){
+  const c=nDraft.cat||aCat||CATALL[0]?.id;if(!c)return;
+  cutting+=files.length;renderAdmin();
+  let ok=0;
+  for(const f of files){
+    try{const r=await autoCut(f,'sticker');const up=await assets.upload(new File([r.blob],'sticker.png',{type:'image/png'}));
+      const n=nextNum(),id=rid('s'),z={k:id,custom:true,img:up.url||('/_blob/'+up.id),asset:up.id,cat:c,en:'Sticker '+n,ar:'ملصق '+n,order:Date.now(),on:true};
+      stkDocs[id]={...z};shots[id]={src:r.src,tol:r.tol};if(!r.sure)checkMe.add(id);justAdded.unshift(id);rebuild();await saveStk(z);ok++}
+    catch(err){toast(err&&err.message?err.message:'That photo didn’t work. Try again.',true)}
+    finally{cutting--;renderAdmin()}
+  }
+  if(ok){aCat=c;renderAdmin();toast(ok>1?ok+' stickers added to the store.':'Sticker added to the store.',true)}
+}
+async function replaceSticker(id,blob,src,tol){
+  const z=STK[id];if(!z)return;
+  try{const up=await assets.upload(new File([blob],'sticker.png',{type:'image/png'}));const old=z.asset;z.img=up.url||('/_blob/'+up.id);z.asset=up.id;stkDocs[id]={...(stkDocs[id]||{}),img:z.img,asset:z.asset};shots[id]={src,tol};checkMe.delete(id);await saveStk(z);if(old)assets.delete(old).catch(()=>{});refresh();toast('Cutout updated.',true)}
+  catch(err){toast(err&&err.message?err.message:'Upload failed. Try again.',true)}
+}
+async function setCover(k,blob,src,tol){
+  try{const up=await assets.upload(new File([blob],'cover-'+k+'.png',{type:'image/png'}));const old=CFG.colors[k].photoAsset;CFG.colors[k].photo=up.url||('/_blob/'+up.id);CFG.colors[k].photoAsset=up.id;shots['c:'+k]={src,tol};await saveCfg();if(old)assets.delete(old).catch(()=>{});refresh();toast('Cover photo is in the store.',true)}
+  catch(err){toast(err&&err.message?err.message:'Upload failed. Try again.',true)}
+}
+async function coverPhoto(k,file){
+  cutting++;status('Cutting out the cover…');
+  try{const r=await autoCut(file,'case');await setCover(k,r.blob,r.src,r.tol);if(!r.sure)toast('Cover added. Check the cutout and tap Fix if needed.',true)}
+  catch(err){toast(err&&err.message?err.message:'That photo didn’t work. Try again.',true)}
+  finally{cutting--;status('')}
+}
 
 /* ================= Photo studio: background removal, brighten, crop and center ================= */
 let SG=null;
@@ -902,9 +944,10 @@ async function toCanvas(file){
   const w=img.width,h=img.height,sc=Math.min(1,1100/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c;
 }
 function rotate90(src){const c=document.createElement('canvas');c.width=src.height;c.height=src.width;const x=c.getContext('2d');x.translate(c.width,0);x.rotate(Math.PI/2);x.drawImage(src,0,0);return c}
-function cleanUp(src,mode,tol,bright,shadows){
+/* Alpha mask: flood the background in from the edges. */
+function bgMask(src,tol,shadows){
   const w=src.width,h=src.height,d=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,n=w*h,al=new Uint8ClampedArray(n).fill(255);
-  if(tol>0){
+  {
     const S=[],step=Math.max(1,Math.floor((w+h)/500)),pushS=i=>S.push([d[i*4],d[i*4+1],d[i*4+2]]);
     for(let x=0;x<w;x+=step){pushS(x);pushS((h-1)*w+x)}for(let y=0;y<h;y+=step){pushS(y*w);pushS(y*w+w-1)}
     const med=ch=>{const a=S.map(p=>p[ch]).sort((a,b)=>a-b);return a[a.length>>1]},bg=[med(0),med(1),med(2)];
@@ -920,6 +963,32 @@ function cleanUp(src,mode,tol,bright,shadows){
     for(let i=0;i<n;i++)if(seen[i])al[i]=0;
     for(let i=0;i<n;i++){if(seen[i])continue;const x=i%w;if((x>0&&seen[i-1])||(x<w-1&&seen[i+1])||(i>=w&&seen[i-w])||(i<n-w&&seen[i+w])){const a=Math.min(1,Math.max(0,(dist(i)-tol*.55)/(tol*.9)));al[i]=Math.round(a*255)}}
   }
+  return al;
+}
+/* Drop dust and specks: a cover keeps only its biggest piece, a sticker keeps pieces of a fair size (dots of letters stay). */
+function despeck(al,w,h,onlyBiggest){
+  const n=w*h,lab=new Int32Array(n),q=new Int32Array(n),sizes=[0];
+  for(let s=0;s<n;s++){if(al[s]<=128||lab[s])continue;const id=sizes.length;let qh=0,qt=0;q[qt++]=s;lab[s]=id;
+    while(qh<qt){const i=q[qh++],x=i%w;for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i<n-w?i+w:-1])if(j>=0&&!lab[j]&&al[j]>128){lab[j]=id;q[qt++]=j}}
+    sizes.push(qt)}
+  if(sizes.length<3)return;
+  let big=0;for(const z of sizes)if(z>big)big=z;
+  const keep=sizes.map(z=>onlyBiggest?z===big:z>=big*.015);
+  for(let i=0;i<n;i++)if(lab[i]&&!keep[lab[i]])al[i]=0;
+  for(let i=0;i<n;i++){if(lab[i]||!al[i])continue;const x=i%w;let near=false,ok=false;for(const j of [x>0?i-1:-1,x<w-1?i+1:-1,i>=w?i-w:-1,i<n-w?i+w:-1]){if(j<0||!lab[j])continue;near=true;if(keep[lab[j]])ok=true}if(near&&!ok)al[i]=0}
+}
+/* Choose the removal strength by itself: try a range on a small copy and take the steadiest stretch. */
+function autoTol(src){
+  const sc=Math.min(1,260/Math.max(src.width,src.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(src.width*sc));c.height=Math.max(1,Math.round(src.height*sc));c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+  const T=[],F=[];for(let t=14;t<=110;t+=6){const al=bgMask(c,t,true);let f=0;for(let i=0;i<al.length;i++)if(al[i]>128)f++;T.push(t);F.push(f/al.length)}
+  let best=[],run=[];const flush=()=>{if(run.length>best.length)best=run;run=[]};
+  for(let i=0;i<T.length;i++){if(!(F[i]>.01&&F[i]<.9)){flush();continue}if(run.length&&Math.abs(F[i]-F[run.at(-1)])/F[run.at(-1)]>.06)flush();run.push(i)}
+  flush();
+  return best.length?{tol:T[best[Math.floor((best.length-1)*.6)]],sure:best.length>=3}:{tol:40,sure:false};
+}
+function cleanUp(src,mode,tol,bright,shadows){
+  const w=src.width,h=src.height,d=src.getContext('2d',{willReadFrequently:true}).getImageData(0,0,w,h).data,n=w*h;
+  let al;if(tol>0){al=bgMask(src,tol,shadows);despeck(al,w,h,mode=='case')}else al=new Uint8ClampedArray(n).fill(255);
   let x0=w,y0=h,x1=-1,y1=-1;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(al[y*w+x]>24){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0){x0=0;y0=0;x1=w-1;y1=h-1}
@@ -932,7 +1001,17 @@ function cleanUp(src,mode,tol,bright,shadows){
   const cw=x1-x0+1,ch=y1-y0+1,res=document.createElement('canvas'),rx=res.getContext('2d');
   if(mode=='case'){res.width=600;res.height=1220;const sc=Math.min(600/cw,1220/ch),dw=cw*sc,dh=ch*sc;rx.imageSmoothingQuality='high';rx.drawImage(tmp,x0,y0,cw,ch,(600-dw)/2,(1220-dh)/2,dw,dh)}
   else{res.width=512;res.height=512;const sc=Math.min(452/cw,452/ch),dw=cw*sc,dh=ch*sc;rx.imageSmoothingQuality='high';rx.drawImage(tmp,x0,y0,cw,ch,(512-dw)/2,(512-dh)/2,dw,dh)}
-  return res;
+  res.box={w:cw,h:ch};return res;
+}
+/* One photo in, a store-ready PNG out: no questions asked. */
+const shots={};
+async function autoCut(file,mode){
+  let src=file instanceof HTMLCanvasElement?file:await toCanvas(file);
+  await new Promise(r=>setTimeout(r,30));
+  const a=autoTol(src);let out=cleanUp(src,mode,a.tol,true,true);
+  if(mode=='case'&&out.box.w>out.box.h*1.15){src=rotate90(src);out=cleanUp(src,mode,a.tol,true,true)}
+  const blob=await new Promise(r=>out.toBlob(r,'image/png'));if(!blob)throw new Error('Couldn’t prepare that photo.');
+  return {blob,src,tol:a.tol,sure:a.sure};
 }
 let stTimer;
 function studioRender(){
@@ -945,8 +1024,9 @@ function studioRender(){
     ?`<div class="stc"><img src="${url}" alt="">${SPOTS.map(([x,y])=>`<span class="dot" style="left:${x}%;top:${y}%"></span>`).join('')}</div><span class="note">Dashed rings show the sticker spots.</span>`
     :`<div class="stc">${caseSVG('silver')}${SPOTS.map(([x,y],i)=>i==1||i==2?`<div class="sv" style="left:${x}%;top:${y}%"><img src="${url}" alt=""></div>`:'').join('')}</div>`;
 }
-async function openStudio(file,mode,onUse){
-  try{SG={src:await toCanvas(file),mode,onUse}}catch(err){toast(err.message||'Couldn’t open that photo.',true);return}
+async function openStudio(file,mode,onUse,tol){
+  $('#stTol').value=tol??40;
+  try{SG={src:file instanceof HTMLCanvasElement?file:await toCanvas(file),mode,onUse}}catch(err){toast(err.message||'Couldn’t open that photo.',true);return}
   $('#stHint').textContent=mode=='case'
     ?'Lay the cover back-up on a plain surface that contrasts with its color and shoot from directly above, with the whole cover in frame. Camera at the top left.'
     :'Shoot from directly above on a plain surface that contrasts with the sticker: white or light for gold, rose gold and gunmetal, dark (like black card) for silver. Fill most of the frame, then slide the background removal until only the sticker is left.';
@@ -957,7 +1037,7 @@ $('#stTol').addEventListener('input',()=>{clearTimeout(stTimer);stTimer=setTimeo
 $('#stBright').addEventListener('change',studioRender);$('#stShadow').addEventListener('change',studioRender);
 $('#stRot').onclick=()=>{if(SG){SG.src=rotate90(SG.src);studioRender()}};
 $('#stCancel').onclick=()=>{$('#studio').hidden=true;SG=null};
-$('#stUse').onclick=()=>{if(!SG||!SG.out)return;const g=SG;$('#studio').hidden=true;SG=null;g.out.toBlob(b=>{if(b)g.onUse(b);else toast('Couldn’t prepare that photo.',true)},'image/png')};
+$('#stUse').onclick=()=>{if(!SG||!SG.out)return;const g=SG,tol=+$('#stTol').value;$('#studio').hidden=true;SG=null;g.out.toBlob(b=>{if(b)g.onUse(b,g.src,tol);else toast('Couldn’t prepare that photo.',true)},'image/png')};
 
 window.claude?.hot?.snapshot(()=>({st,cart,act,lang}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
