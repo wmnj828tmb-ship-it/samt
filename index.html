@@ -151,6 +151,10 @@ select{min-height:44px;font-size:16px;border-radius:12px;border:1px solid var(--
 .buy{position:sticky;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);margin-inline:calc(-1 * max(5vw,16px));padding:12px max(5vw,16px) calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:16px}
 .buy .tot{font:700 22px var(--hf);display:grid;line-height:1.2;margin-inline-end:auto}
 .buy .tot span:first-child{font:500 13px var(--bf);color:var(--mute)}
+/* keep buttons clear of Netlify's free-plan badge (fixed, bottom-right, about 202×64px) */
+@media(min-width:601px){.buy{padding-right:calc(max(5vw,16px) + 210px)}}
+@media(max-width:600px){.buy{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}#modal{padding-bottom:84px}}
+.drawer .df{padding-bottom:84px}
 .buy .btn.pri{min-height:52px;font-size:17px;background:var(--acc);border-color:var(--acc);padding:0 28px}
 </style>
   <div class="panel">
