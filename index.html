@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Samt Cases</title>
-<meta name="claude:search" content="Samt Cases: a bilingual English and Arabic online store for aluminum iPhone covers decorated with metal stickers. Shoppers pick a cover color and model, then fill five fixed spots on the back with stickers from five collections for boys, girls and everyone in gold, silver, rose gold or gunmetal, with prices worked out from cost. Light, premium product configurator with a cart and checkout, plus a store admin page for prices, colors, categories, stickers, models and an announcement bar.">
+<meta name="claude:search" content="Samt Cases: a bilingual English and Arabic online store for aluminum iPhone covers decorated with metal stickers. Shoppers pick a cover color and model, then fill five fixed spots on the back with stickers from five collections in gold, silver, rose gold or gunmetal, with prices worked out from cost. Light, premium product configurator with a cart and checkout, plus a store admin page for prices, colors, categories, stickers, models and an announcement bar.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Inter:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
@@ -305,7 +305,7 @@ body.adm main,body.adm footer,body.adm #cartBtn,body.adm #langBtn,body.adm .nav 
 .tg input{appearance:none;-webkit-appearance:none;width:46px;height:28px;border-radius:999px;background:#cfd2d8;position:relative;margin:0;cursor:pointer;transition:background .2s;flex:none}
 .tg input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
 .tg input:checked{background:#1f9d55}.tg input:checked::after{transform:translateX(18px)}
-.arow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) minmax(110px,.6fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.arow{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .arow:first-of-type{border-top:0}
 .arow .mv{display:flex;gap:4px}
 .mini-btn{min-width:40px;min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;padding:0 10px}
@@ -438,7 +438,7 @@ undo:'Undo',surprise:'Surprise me',clear:'Clear stickers',hint:'Tap a spot, then
 cover:'Aluminum cover, {c}, with 5 stickers',tot:'Total',add:'Add to cart',priceNote:'The price is worked out from the cover’s cost. Costs shown are samples.',
 howH:'Four moves to a cover nobody else has',
 s1h:'Pick your aluminum',s1p:'Silver, Black or Rose gold aluminum, made for your iPhone model.',
-s2h:'Browse the stickers',s2p:'Five collections: two for boys, two for girls and one for everyone, with Arabic and English letters, in four metals.',
+s2h:'Browse the stickers',s2p:'Five collections, including Arabic and English letters, each in four metals.',
 s3h:'Fill five spots',s3p:'Five spots placed to keep the back balanced, and all five stickers come free with the cover.',
 s4h:'We make and deliver',s4p:'We put your cover together exactly as you designed it, then pack it and deliver it to you.',
 finH:'Real metal, four finishes',finP:'Every sticker is real metal that catches the light. Mix metals on one cover or keep them all the same.',finNote:'Placeholder product copy. Replace with your exact materials and specs.',
@@ -459,7 +459,7 @@ undo:'تراجع',surprise:'فاجئني',clear:'مسح الملصقات',hint:'
 cover:'غطاء ألمنيوم، {c}، مع 5 ملصقات',tot:'الإجمالي',add:'أضف إلى السلة',priceNote:'السعر محسوب من تكلفة الغطاء. التكاليف الحالية تجريبية.',
 howH:'أربع خطوات لغطاء لا يشبه غيره',
 s1h:'اختر الألمنيوم',s1p:'ألمنيوم فضي أو أسود أو ذهبي وردي، مصنوع لموديل جهازك.',
-s2h:'تصفّح الملصقات',s2p:'خمس مجموعات: اثنتان للأولاد واثنتان للبنات وواحدة للجميع، مع حروف عربية وإنجليزية، بأربعة معادن.',
+s2h:'تصفّح الملصقات',s2p:'خمس مجموعات، منها الحروف العربية والإنجليزية، بأربعة معادن.',
 s3h:'املأ خمسة أماكن',s3p:'خمسة أماكن موزّعة لتبقى الواجهة متوازنة، والملصقات الخمسة مجانية مع الغطاء.',
 s4h:'نجهّزه ونوصله',s4p:'نجهّز غطاءك تمامًا كما صمّمته، ثم نغلّفه ونوصله إليك.',
 finH:'معدن حقيقي بأربع لمسات',finP:'كل ملصق من معدن حقيقي يلتقط الضوء. امزج المعادن على غطاء واحد أو وحّدها.',finNote:'نص تجريبي. استبدله بمواصفات المواد الفعلية.',
@@ -575,7 +575,7 @@ function drawPanel(){
   const mo=modelsOn();$('#model').innerHTML=mo.map(m=>`<option>${esc(m)}</option>`).join('');$('#model').value=st.model;
   $('#colors').innerHTML=Object.entries(COLORS).map(([k,c])=>{const off=CFG.colors[k]?.on===false;return `<button class="sw" data-c="${k}" aria-pressed="${k===st.color}"${off?' disabled':''}><i style="background:${c[2]}"></i>${nm(c)}${off?`<span class="so">${lang=='ar'?'نفد':'Sold out'}</span>`:''}</button>`}).join('');
   $('#spots').innerHTML=st.items.map((it,i)=>`<button class="${it?'on':''}${i===act?' act':''}" data-i="${i}" aria-label="${esc(t('spot',{n:i+1}))}">${i+1}</button>`).join('');
-  $('#tabs').innerHTML=CATV.map((c,i)=>`<button role="tab" aria-selected="${i===cat}">${esc(nmo(c))}<small>${nm(AUD[c.aud])}</small></button>`).join('');
+  $('#tabs').innerHTML=CATV.map((c,i)=>`<button role="tab" aria-selected="${i===cat}">${esc(nmo(c))}</button>`).join('');
   $('#grid').innerHTML=(CATV[cat]?.list||[]).map(k=>`<button data-k="${esc(k)}" title="${esc(sname(k))}"><span class="gi">${svgS(k,fin)}</span>${esc(sname(k))}</button>`).join('');
   const chips=sel=>Object.entries(FIN).map(([k,c])=>`<button class="chip" data-f="${k}" aria-pressed="${k===sel}"><i style="background:${c[2]}"></i>${nm(c)}</button>`).join('');
   const it=act>=0&&st.items[act]&&STK[st.items[act].k]?st.items[act]:null;$('#ed').hidden=!it;
@@ -815,7 +815,6 @@ function renderAdmin(){
     h=`<div class="acard"><h3>Categories</h3><span class="note">Order, rename or hide categories. Hidden or empty categories don’t show in the store.</span>
     ${CATALL.map((c,i)=>`<div class="arow" data-cat="${c.id}"><div class="mv"><button class="mini-btn" data-mv="-1" aria-label="Move up"${dis||(i?'':' disabled')}>↑</button><button class="mini-btn" data-mv="1" aria-label="Move down"${dis||(i<CATALL.length-1?'':' disabled')}>↓</button></div>
       <label>English<input type="text" data-k="en" value="${esc(c.en)}" maxlength="40"${dis}></label><label>Arabic<input type="text" data-k="ar" dir="rtl" value="${esc(c.ar)}" maxlength="40"${dis}></label>
-      <label>For<select data-k="aud"${dis}>${Object.entries(AUD).map(([k,a])=>`<option value="${k}"${k===c.aud?' selected':''}>${a[0]}</option>`).join('')}</select></label>
       <label class="tg"><input type="checkbox" data-k="on"${c.on?' checked':''}${dis} aria-label="Show ${esc(c.en)}">Show</label>
       <span class="cnt2">${cnt(c.id)} stickers ${!c.base?`<button class="mini-btn warn" data-delcat="${c.id}"${dis||(cnt(c.id)?' disabled title="Move or delete its stickers first"':'')}>${delArm==c.id?'Tap again to delete':'Delete'}</button>`:''}</span></div>`).join('')}
     <div class="addrow"><button class="btn pri" id="addCat"${dis}>Add category</button></div></div>`;
