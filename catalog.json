@@ -1,4 +1,78 @@
 {
- "cats": {},
+ "config": {
+  "markup": 2.6,
+  "step": 0.25,
+  "maxExtra": 0.4,
+  "colors": {
+   "silver": {
+    "cost": 5.2,
+    "on": true
+   },
+   "black": {
+    "cost": 5.5,
+    "on": true
+   },
+   "rose": {
+    "cost": 5.9,
+    "on": true
+   }
+  },
+  "models": [
+   {
+    "name": "iPhone 17 Pro Max",
+    "on": true
+   },
+   {
+    "name": "iPhone 17 Pro",
+    "on": true
+   },
+   {
+    "name": "iPhone Air",
+    "on": true
+   },
+   {
+    "name": "iPhone 17",
+    "on": true
+   },
+   {
+    "name": "iPhone 16 Pro Max",
+    "on": true
+   },
+   {
+    "name": "iPhone 16 Pro",
+    "on": true
+   },
+   {
+    "name": "iPhone 16",
+    "on": true
+   },
+   {
+    "name": "iPhone 15 Pro Max",
+    "on": true
+   },
+   {
+    "name": "iPhone 15 Pro",
+    "on": true
+   },
+   {
+    "name": "iPhone 15",
+    "on": true
+   }
+  ],
+  "banner": {
+   "on": false,
+   "en": "",
+   "ar": ""
+  }
+ },
+ "cats": {
+  "sports": {
+   "en": "Sports & games",
+   "ar": "ري وألعاب",
+   "aud": "boys",
+   "order": 0,
+   "on": true
+  }
+ },
  "stickers": {}
 }
