@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Daily goal jar</title>
-<meta name="description" content="Pull one small, meaningful goal a day from your own goal jar, and check in once a week.">
+<meta name="description" content="Pull one small, meaningful goal a day, say what you did, and see what it supports.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--wall:light-dark(#ffb9c9,#43142f);--table:light-dark(#b92a52,#7a1f45);--ink:light-dark(#3b0a20,#ffe6ee);--paper:light-dark(#fffdf8,#5a1f40);--line:light-dark(#e58aa2,#8d3d63);--go:#ffd23f}
@@ -59,20 +59,34 @@ svg text{font:600 24px Fredoka,Nunito,sans-serif;fill:#3b0a20;text-anchor:middle
 #log{margin:0;padding:0;list-style:none}#log li{padding:6px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px}#log span:last-child{flex:none}
 #list{display:grid;gap:8px}#list div,form{display:flex;gap:8px}#list button,form button{flex:none}
 .moods{display:flex;flex-wrap:wrap;gap:8px}#main button{background:var(--go);color:#3b0a20;border-color:var(--go)}#gloss{font-weight:700}.moods button[aria-pressed=true],#main button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
-#gen,#study{display:grid;gap:14px}#study[hidden]{display:none}#pgloss{font-weight:700}#wf{display:grid;gap:14px}#wf[hidden]{display:none}#wf label{display:grid;gap:4px}#rate{display:grid;gap:10px}#rate>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
+#gen,#study{display:grid;gap:14px}#study[hidden]{display:none}#pgloss{font-weight:700}textarea{font:500 16px/1.45 Nunito,system-ui,sans-serif;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--wall);color:var(--ink);resize:vertical}
+#micbox{display:grid;gap:8px;justify-items:start}#micbox[hidden]{display:none}#mic{font-size:20px;min-height:64px;padding:12px 32px;border-radius:32px}#mic.on{background:var(--table);border-color:var(--table);color:#fff;animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px #ffd23f66}}
+.tiny{font-size:14px}#df{display:grid;gap:10px;justify-items:start}h3{font:600 18px Fredoka,Nunito,sans-serif;margin:0}#sup{display:grid;gap:10px}#sup[hidden]{display:none}
+#bars{display:grid;gap:6px}#bars div{display:grid;grid-template-columns:130px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:15px}#bars i{display:block;height:18px;border-radius:5px;background:var(--go);min-width:3px}#bars .z i{background:var(--line)}
+#log small{display:block;font-size:14px}#log button{min-height:36px;padding:4px 12px;font-size:14px;margin-inline-start:8px}#log b{font-weight:500;white-space:nowrap}
+#rev{display:grid;gap:10px}#rev:empty{display:none}#rev .big{font:600 20px/1.3 Fredoka,Nunito,sans-serif}#rev dl{margin:0;display:grid;gap:8px}#rev dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}#rev dt{font-weight:700}#rev dd{margin:0}#rev dd b{display:inline-block;padding:0 10px;border-radius:12px;border:2px solid var(--line);font-size:14px;margin-inline-end:6px}#rev dd b.g{background:var(--go);border-color:var(--go);color:#3b0a20}
+@media(max-width:480px){#rev dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+#wf{display:grid;gap:14px}#wf[hidden]{display:none}#wf label{display:grid;gap:4px}#rate{display:grid;gap:10px}#rate>div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;align-items:center}
 #rate span{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#rate button{padding:6px 4px;font-size:14px}#rate button[aria-pressed=true]{background:var(--go);color:#3b0a20;border-color:var(--go)}
 .cd{display:flex;gap:8px;align-items:center}.cd select{width:auto}#focus{font-weight:700;overflow-wrap:anywhere}
 #wchart{display:grid;gap:6px}#wchart div{display:grid;grid-template-columns:130px repeat(8,minmax(0,1fr));gap:5px;align-items:center;font-size:14px}#wchart i{height:30px;border:2px solid var(--line);border-radius:6px;background:linear-gradient(to top,var(--go) var(--f),transparent var(--f))}#wchart b{font-size:13px;line-height:1.15;text-align:center;font-weight:500}
 @media(max-width:480px){#rate>div{grid-template-columns:minmax(0,1fr);gap:4px}#wchart div{grid-template-columns:82px repeat(8,minmax(0,1fr));gap:3px}}
 #gen label{display:grid;gap:4px}.two{max-width:220px}
 select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--wall);color:var(--ink)}
-#ideas{display:grid;gap:8px}#ideas div{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fffdf8;color:#3b0a20;padding:10px 14px;border-radius:4px;box-shadow:0 3px 0 #0003}#ideas small,#why{font-size:14px}#ideas small{display:block}#ideas button{color:#3b0a20;border-color:#3b0a20;flex:none}
+.cards{display:grid;gap:8px}.cards div{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fffdf8;color:#3b0a20;padding:10px 14px;border-radius:4px;box-shadow:0 3px 0 #0003}.cards small,#why{font-size:14px}.cards small{display:block}.cards button{color:#3b0a20;border-color:#3b0a20;flex:none}
 #list .d input{text-decoration:line-through;opacity:.7}
 </style>
 <main class="low"><div class="in">
+<section id="quickbox"><h2 id="ask">What did you do today?</h2><p>Tap anything you did. Tap again to undo.</p><div class="moods" id="quick" role="group" aria-label="Done today"></div></section>
+<section id="coach"><div id="micbox" hidden><button type="button" class="go" id="mic">Tap and tell me</button><p id="mich">Just talk. I’ll write it down and record it when you stop.</p><label class="cd">I’m speaking <select id="lang"><option value="en-US">English</option><option value="ar-SA">العربية</option></select></label></div><p id="nomic" hidden>This browser can’t listen directly. To talk instead of typing, tap the box below, then the microphone on your keyboard.</p>
+<form id="df"><textarea id="did" rows="2" maxlength="2000" aria-label="What you did" placeholder="Or type it: walked 20 minutes, called my sister"></textarea><button class="go" id="rec">Record it</button></form>
+<p class="tiny">What you say or type here is sent to Claude, an AI, to sort it. An assessment sends your finished goals and check-ins too. Your browser may use its own online service to turn speech into text. Your jar itself stays on this device.</p><p id="cmsg" role="status" hidden></p><h3 id="nh" hidden>Suggested next</h3><div id="next" class="cards"></div>
+<div id="sup" hidden><h3>What your goals supported in the last 30 days</h3><div id="bars"></div></div></section>
+<section id="mon"><h2>Claude’s assessment</h2><p id="mmsg" role="status">Claude looks at your finished goals and check-ins, then says what’s growing, what needs attention and what to try next. It runs each time you save a weekly check-in, or whenever you ask.</p>
+<div id="rev"></div><div class="row" style="justify-content:start"><button type="button" class="go" id="assess">Assess my progress</button></div><div id="tips" class="cards"></div></section>
 <section><h2>Your last 7 days</h2><div id="week"></div><ul id="log"></ul></section>
 <section><h2>Weekly check-in</h2><p id="wmsg" role="status"></p><p id="focus" hidden></p>
-<form id="wf" hidden><p>How did each area go this week?</p><div id="rate"></div>
+<form id="wf" hidden><p>How did each area go this week? I’ve filled in what you recorded, so just fix anything that’s wrong. The questions are optional.</p><div id="rate"></div>
 <label>What got a little better?<input id="wbetter" maxlength="200" placeholder="I remembered more Spanish words"></label>
 <label>What will you change next week?<input id="wchange" maxlength="200" placeholder="Walk right after lunch"></label>
 <div class="row" style="justify-content:start"><button class="go">Save check-in</button></div></form>
@@ -84,7 +98,7 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 <label>Subjects you’re curious about<input id="subjects" maxlength="300" placeholder="Space, history, Spanish, coding, psychology…"></label></div><div class="two"><label hidden>What you want to improve<input id="topic" maxlength="200" placeholder="My English, saving money, time with family…"></label>
 <label>Time for each<select id="mins"><option value="5">5 minutes</option><option value="10" selected>10 minutes</option><option value="20">20 minutes</option></select></label></div>
 <div class="row" style="justify-content:start"><button class="go" id="make">Make goals</button><button type="button" id="all" hidden>Add all to jar</button></div></form>
-<p id="gmsg" role="status" hidden></p><div id="ideas"></div></section>
+<p id="gmsg" role="status" hidden></p><div id="ideas" class="cards"></div></section>
 <section><h2>Reward for an empty jar</h2><input id="reward" aria-label="Reward" maxlength="120" placeholder="A nice coffee, a film night…"></section>
 <section><h2>Slips in your jar</h2><p>Change any slip, remove it, or add your own. Crossed-out ones are finished.</p>
 <form id="f"><input id="add" aria-label="New goal" maxlength="120" placeholder="Add a small goal"><button class="go">Add</button></form>
@@ -93,7 +107,7 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 
 <script>{
 const $=i=>document.getElementById(i),KEY='goal-jar',COL=['#ffd23f','#2f9fd0','#ff7a59','#fffdf8','#7b5cc4','#3fb68b'];
-const start=()=>({goals:['Walk for 10 minutes','Stretch for 5 minutes','Drink a glass of water before each meal','Eat one extra fruit or vegetable','Go to bed 15 minutes earlier','Read 5 pages','Learn 3 new words in another language','Write down 3 good things about today','Sit quietly for 5 minutes','Learn one new thing','Tidy one drawer','Delete 20 old photos','Clean your desk or table','Pick one thing to give away','Do one small task you have been putting off','Message an old friend','Give someone a sincere compliment','Help someone with something small','Spend one hour without your phone','Draw, cook, or make something','Wild card: you choose today','Wild card: repeat your favourite'].map((t,i)=>({id:'g'+i,t})),done:[],today:null,log:[],reward:'',subjects:'',weeks:[],cday:5});
+const start=()=>({goals:['Walk for 10 minutes','Stretch for 5 minutes','Drink a glass of water before each meal','Eat one extra fruit or vegetable','Go to bed 15 minutes earlier','Read 5 pages','Learn 3 new words in another language','Write down 3 good things about today','Sit quietly for 5 minutes','Learn one new thing','Tidy one drawer','Delete 20 old photos','Clean your desk or table','Pick one thing to give away','Do one small task you have been putting off','Message an old friend','Give someone a sincere compliment','Help someone with something small','Spend one hour without your phone','Draw, cook, or make something','Wild card: you choose today','Wild card: repeat your favourite'].map((t,i)=>({id:'g'+i,t})),done:[],today:null,log:[],reward:'',subjects:'',weeks:[],cday:5,acts:[],reviews:[]});
 let S=start(),ready=false,ref=null,busy=false,dirty=false,removed=null;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const asDate=s=>new Date(s+'T12:00');
@@ -120,6 +134,7 @@ function draw(){
   if(t){
     $('goal').textContent=t.text;
     $('hint').textContent=t.done?'Done for today. Come back tomorrow for a new slip.':'Your goal for today';
+    if(t.done&&sample){btn('What does this support?',()=>coach(t.text,t.date),1)}
     if(t.done)btn('Undo',()=>{S.done=S.done.filter(i=>i!==t.id);S.log=S.log.filter(l=>l.d!==t.date);t.done=false;go()});
     else{btn('I did it',()=>{t.done=true;S.done.push(t.id);S.log=[...S.log.filter(l=>l.d!==t.date),{d:t.date,t:t.text}].slice(-400);go()},1);
       if(!t.swapped&&L.length)btn('Swap once',()=>pull(t.id))}
@@ -130,10 +145,18 @@ function draw(){
     else $('hint').textContent='That was the last slip. You emptied the jar!';
     if(any){if(S.reward)$('hint').textContent+=' Your reward: '+S.reward;btn('Refill the jar',()=>{S.done=[];go()},1)}
   }
-  $('week').innerHTML=[-6,-5,-4,-3,-2,-1,0].map(o=>{const d=day(o),y=S.log.some(l=>l.d===d);return `<div><i class="${y?'y':''}" role="img" aria-label="${y?'Done':'No goal finished'}"></i>${o?asDate(d).toLocaleDateString('en',{weekday:'short'}):'Today'}</div>`}).join('');
-  $('log').replaceChildren(...S.log.slice(-5).reverse().map(l=>{const li=document.createElement('li');for(const x of[l.t,asDate(l.d).toLocaleDateString('en',{day:'numeric',month:'short'})]){const s=document.createElement('span');s.textContent=x;li.append(s)}return li}));
+  $('week').innerHTML=[-6,-5,-4,-3,-2,-1,0].map(o=>{const d=day(o),y=S.log.some(l=>l.d===d)||S.acts.some(l=>l.d===d);return `<div><i class="${y?'y':''}" role="img" aria-label="${y?'Done':'No goal finished'}"></i>${o?asDate(d).toLocaleDateString('en',{weekday:'short'}):'Today'}</div>`}).join('');
+  const all=S.log.concat(S.acts);
+  $('log').replaceChildren(...all.map((l,i)=>[l,i]).sort((a,b)=>a[0].d<b[0].d?1:a[0].d>b[0].d?-1:b[1]-a[1]).slice(0,8).map(([l])=>{
+    const li=document.createElement('li'),x=document.createElement('span'),e=document.createElement('span'),w=document.createElement('b');x.textContent=l.t;
+    if(l.a?.length||l.s){const m=document.createElement('small');m.textContent=[l.a?.length?'Supports '+l.a.join(', '):'',l.s].filter(Boolean).join('. ');x.append(m)}
+    w.textContent=asDate(l.d).toLocaleDateString('en',{day:'numeric',month:'short'});e.append(w);
+    if(l.id){const b=document.createElement('button');b.textContent='Remove';b.ariaLabel='Remove '+l.t;b.onclick=()=>{S.acts=S.acts.filter(q=>q.id!==l.id);go()};e.append(b)}
+    li.append(x,e);return li}));
+  const C=Object.keys(ALL).map(k=>[k,all.filter(l=>l.d>day(-30)&&l.a?.includes(k)).length]),mx=Math.max(...C.map(c=>c[1]));
+  $('sup').hidden=!mx;if(mx)$('bars').innerHTML=C.map(([k,v])=>`<div class="${v?'':'z'}"><span>${k}</span><i style="width:${v/mx*100}%"></i><span>${v}</span></div>`).join('');
   if(document.activeElement!==$('reward'))$('reward').value=S.reward;
-  drawWeek();
+  drawWeek();drawReview();
   if(document.activeElement!==$('subjects'))$('subjects').value=S.subjects;
   if(!$('list').contains(document.activeElement)||document.activeElement.tagName!=='INPUT')$('list').replaceChildren(...S.goals.map(row));
 }
@@ -176,7 +199,7 @@ Focus:[[10,'Focus','Study # with your phone in another room and note the minutes
 Plan:[[5,'Planning','Choose your next # topic and set a time for it'],[10,'Planning','Write five small steps for learning # and tick the first'],[5,'Consistency','Count your # study days this week and plan two more']]};
 const study=()=>{const subs=$('subjects').value.split(/[,،\n]+/).map(x=>x.trim().slice(0,40)).filter(Boolean),L=subs.length?subs:['science','history','a new language','art','psychology','technology','geography','money skills'];
   return (part?[part]:Object.keys(WAYS)).flatMap(p=>WAYS[p]).flatMap(([m,w,t])=>L.map(x=>[m,w,t.replace('#',()=>x)]))};
-let ideas=[],making=false;
+let ideas=[],making=false,sample=true;
 const note=t=>{$('gmsg').textContent=t;$('gmsg').hidden=!t};
 const AREA={
 main:{Study:'learn, revise and remember more','Sports and steps':'move more and build fitness gently',Satiety:'eat meals that keep you full and satisfied',Sun:'get daylight and fresh air safely','Self and skills':'know yourself better and build useful skills',Social:'grow closer to family, friends and others'}};
@@ -196,7 +219,7 @@ function showIdeas(){
 }
 $('all').onclick=()=>{if(!ready)return;const n=ideas.length;[...ideas].reverse().forEach(put);ideas=[];note(n+' slips added to your jar.');showIdeas();go()};
 $('gen').onsubmit=async e=>{
-  e.preventDefault();if(making)return;
+  e.preventDefault();if(making||!sample)return;
   const topic=$('topic').value,max=+$('mins').value,key=t=>t.toLowerCase();
   const have=new Set([...S.goals,...ideas].map(g=>key(g.t))),mix=L=>L.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
   const pick=(area,n)=>{
@@ -207,8 +230,135 @@ $('gen').onsubmit=async e=>{
   else{ideas=out;note('Add the ones you like, or make more.');$('make').textContent='Make more';showIdeas()}
 };
 
+const RISK=/skip(ped|ping)? (a |my |all |every )?(meal|food|breakfast|lunch|dinner)|didn.?t eat|haven.?t eaten|starv|purg|threw up|made myself (sick|vomit)|laxative|hurt myself|harm(ed|ing)? myself|cut myself|suicid|kill myself|want to die|end my life/i;
+const CARE='That sounds hard, and it matters more than any goal. Please talk to someone you trust or a professional. If you might be in danger, call your local emergency number now.';
+const WORDS=[['Study',/\b(stud|learn|read|revis|homework|lesson|course|exam|flashcard|spanish|english|arabic|french|math|science|history|book)/i],['Sports and steps',/\b(walk|ran\b|run|gym|steps|swim|swam|football|padel|tennis|stretch|exercis|workout|worked out|bike|cycl|yoga)/i],['Satiety',/\b(ate\b|eat|breakfast|lunch|dinner|meal|cook|fruit|vegetable|salad|water|protein)/i],['Sun',/\b(sun|outside|outdoors|fresh air|daylight|park\b)/i],['Self and skills',/\b(practi[cs]|draw|drew|wrote|journal|cod(ed|ing)|skill|tid(y|ied)|clean|plann|meditat|built|made\b|fixed|paint)/i],['Social',/\b(call|friend|famil|sister|brother|mother|father|mum|mom|dad|met\b|visit|talk|message|helped|cousin|neighbo)/i]];
+function basicRecord(text,jar,slip,recent){
+  const areas=t=>WORDS.filter(w=>w[1].test(t.replace(/\b(after|before|at) (breakfast|lunch|dinner)/gi,''))).map(w=>w[0]).slice(0,2);
+  const item=t=>{const a=areas(t);return{goal:t[0].toUpperCase()+t.slice(1),areas:a,supports:a.length?'Helps you '+ALL[a[0]]:'',daysAgo:/yesterday/i.test(t)?1:0}};
+  const yes=slip&&/^\s*(yes|yeah|yep|yup|i did( it)?\b(?! not))/i.test(text);
+  const done=jar?[item(text)]:text.split(/[,.;،\n]+|\band then\b|\bthen\b|\band\b/i).map(t=>t.trim().replace(/^(yes|yeah|yep|yup)\b\s*/i,'').replace(/^i\s+(also\s+)?/i,'').trim()).filter(t=>t.length>3&&!/^did( it| that| the slip| today.?s slip)?$/i.test(t)&&!/\b(didn.?t|did not|not|couldn.?t|tomorrow|going to|plan to|will)\b/i.test(t)).slice(0,8).map(item);
+  const got=done.flatMap(x=>x.areas),count=k=>recent.filter(x=>x.areas.includes(k)).length+got.filter(x=>x===k).length;
+  const pool=k=>(k==='Study'?study():LIB[k]).filter(x=>x[0]<=10),rand=L=>L[Math.floor(Math.random()*L.length)],next=[];
+  const low=Object.keys(ALL).filter(k=>!got.includes(k)).sort((a,b)=>count(a)-count(b))[0];
+  if(done.length||yes){if(low){const x=rand(pool(low));next.push({goal:x[2],improves:x[1],kind:'complement',why:low+' has had little attention lately'})}if(got[0]){const x=rand(pool(got[0]));next.push({goal:x[2],improves:x[1],kind:'improve',why:'Builds on what you did for '+got[0]})}}
+  return{slip:yes?{did:true,areas:areas(slip.text),supports:''}:null,done,next,message:done.length||yes?'Sorted by simple word matching, because the AI isn’t available right now.':'I couldn’t find a finished goal there. Try something like “walked 20 minutes”.'};
+}
+function basicAssess(all){
+  const A={},first=all.length?all.map(l=>l.d).sort()[0]:day();let att=0;
+  for(const k of Object.keys(ALL)){const n=(a,b)=>all.filter(l=>l.a?.includes(k)&&l.d>day(a)&&l.d<=day(b)).length,c=n(-7,0),p=n(-14,-7),early=first>day(-7);
+    const s=early?'unknown':c>p&&p?'growing':c?'steady':att<2?(att++,'attention'):'unknown';A[k]={status:s,note:c+' recorded this week'+(early?'':', '+p+' the week before')+'.'}}
+  const low=Object.keys(ALL).sort((a,b)=>parseInt(A[a].note)-parseInt(A[b].note)),n=all.filter(l=>l.d>day(-7)).length;
+  const tips=low.slice(0,3).map(k=>{const L=(k==='Study'?study():LIB[k]).filter(x=>x[0]<=10),x=L[Math.floor(Math.random()*L.length)];return{goal:x[2],improves:x[1],why:k+': '+A[k].note}});
+  return{summary:'You recorded '+n+(n===1?' goal':' goals')+' in the last 7 days. This is a simple count, because the AI isn’t available right now.',areas:A,focus:'Do one small thing for '+low[0],suggestions:tips};
+}
+async function callAI(kind,data,basic){
+  const words=kind==='record'?data.text:data.done.map(x=>x.t).join(' ')+' '+data.weeks.map(w=>w.better+' '+w.change).join(' ');
+  if(RISK.test(words))return{done:[],next:[],message:CARE,summary:CARE,areas:{},focus:'',suggestions:[]};
+  try{
+    const res=await fetch('/api/coach',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({kind,...data}),signal:AbortSignal.timeout(40000)});
+    if(!res.ok)throw 0;const o=await res.json();if(!o||typeof o!=='object')throw 0;return o;
+  }catch{return basic()}
+}
+function speech(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return null;
+  let rec=null,P=()=>{},F=()=>{},St=()=>{},ended=null;
+  try{$('lang').value=localStorage.getItem('goal-lang')||(navigator.language.startsWith('ar')?'ar-SA':'en-US')}catch{}
+  $('lang').onchange=()=>{try{localStorage.setItem('goal-lang',$('lang').value)}catch{}};
+  return{onPartial:f=>P=f,onFinal:f=>F=f,onState:f=>St=f,
+    start:()=>new Promise((ok,no)=>{rec=new R();rec.lang=$('lang').value;rec.interimResults=true;rec.continuous=true;let seen=0;
+      ended=new Promise(d=>{rec.onend=()=>{d();St({state:'idle',reason:'stopped'})}});
+      rec.onstart=()=>ok();
+      rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')no({code:'not_granted'});else if(e.error!=='no-speech'&&e.error!=='aborted')no({code:e.error})};
+      rec.onresult=e=>{let live='';for(let i=seen;i<e.results.length;i++){const x=e.results[i],t=x[0].transcript;if(x.isFinal){F({text:t});seen=i+1}else live+=t}if(live)P({text:live})};
+      try{rec.start()}catch(x){no({code:'failed'})}}),
+    stop:async()=>{try{rec.stop()}catch{}await Promise.race([ended,new Promise(d=>setTimeout(d,1500))])}};
+}
+
+let next=[],thinking=false;
+const tell=t=>{$('cmsg').textContent=t;$('cmsg').hidden=!t};
+function showNext(){
+  $('nh').hidden=!next.length;
+  $('next').replaceChildren(...next.map(x=>{const d=document.createElement('div'),s=document.createElement('span'),m=document.createElement('small'),b=document.createElement('button');
+    s.textContent=x.t;m.textContent=(x.k==='improve'?'Next step: ':'Goes well with it: ')+x.y;s.append(m);b.textContent='Add';b.ariaLabel='Add '+x.t;
+    b.onclick=()=>{if(!ready)return;put(x);next=next.filter(q=>q!==x);tell('Added to your jar.');showNext();go()};d.append(s,b);return d}));
+}
+async function coach(text,jar,voice){
+  if(!ready||thinking||!sample)return;
+  text=text.trim();if(!text){tell('Write one thing you did first.');$('did').focus();return}
+  thinking=true;$('rec').disabled=true;tell('Reading what you did…');if(jar)$('coach').scrollIntoView({block:'start'});
+  const str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  const slip=!jar&&cur()&&!cur().done?cur():null;
+  const recent=S.log.concat(S.acts).filter(l=>l.d>day(-14)).map(l=>({day:l.d,goal:l.t,areas:l.a||[]})).slice(-40);
+  try{
+    const o=await callAI('record',{text,jar:!!jar,voice:!!voice,slip:slip?.text||'',recent,week:last()||null,goals:S.goals.map(g=>g.t)},()=>basicRecord(text,jar,slip,recent));
+    const D=(Array.isArray(o?.done)?o.done:[]).map(x=>({t:str(x?.goal,140),a:(Array.isArray(x?.areas)?x.areas:[]).filter(k=>Object.hasOwn(ALL,k)).slice(0,2),s:str(x?.supports,160),n:Math.min(6,Math.max(0,Math.round(+x?.daysAgo)||0))})).filter(x=>x.t).slice(0,8);
+    if(jar){const l=S.log.find(q=>q.d===jar&&q.t===text);if(l&&D[0]){l.a=D[0].a;l.s=D[0].s}}
+    else{S.acts=[...S.acts,...D.map(x=>({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:day(-x.n),t:x.t,a:x.a,s:x.s}))].slice(-400);if(D.length)$('did').value=''}
+    const now=cur(),did=slip&&o?.slip?.did===true&&now?.id===slip.id&&!now.done;
+    if(did){now.done=true;S.done.push(slip.id);S.log=[...S.log.filter(l=>l.d!==slip.date),{d:slip.date,t:slip.text,a:(Array.isArray(o.slip.areas)?o.slip.areas:[]).filter(k=>Object.hasOwn(ALL,k)).slice(0,2),s:str(o.slip.supports,160)}].slice(-400);if(!D.length)$('did').value=''}
+    next=(Array.isArray(o?.next)?o.next:[]).map(x=>({t:str(x?.goal,120),w:str(x?.improves,50),k:x?.kind==='improve'?'improve':'complement',y:str(x?.why,160)})).filter(x=>x.t).slice(0,3);
+    tell([voice?'I heard: “'+text.slice(0,300)+'”':'',did?'Today’s slip is done.':'',D.length&&!jar?'Recorded '+D.length+(D.length===1?' goal.':' goals.'):'',jar&&D[0]?[D[0].a.length?'Supports '+D[0].a.join(', '):'',D[0].s].filter(Boolean).join('. ')+'.':'',str(o?.message,300)].filter(Boolean).join(' ').replace('..','.')||'Nothing was recorded. Try describing one thing you finished.');
+    showNext();if(D.length||did)go();
+  }catch(x){tell(x?.code==='not_granted'?'Claude needs your permission to do this. Press the button again to allow it. Nothing was recorded.':x?.code==='rate_limited'?'You’ve reached a usage limit, so nothing was recorded. Your text is still here; try again later.':'That didn’t work, so nothing was recorded. Try again in a moment.')}
+  thinking=false;$('rec').disabled=false;
+}
+const ST={growing:'Growing',steady:'Steady',attention:'Needs attention',unknown:'Too early to tell'};
+function drawReview(){
+  const v=S.reviews[S.reviews.length-1];
+  if(!v){$('rev').replaceChildren();$('tips').replaceChildren();return}
+  const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+  const dl=el('dl');for(const k of Object.keys(ALL)){const a=v.areas?.[k];if(!a)continue;const d=el('div'),dd=el('dd');dd.append(el('b',ST[a.s]||ST.unknown,a.s==='growing'?'g':''),a.n||'');d.append(el('dt',k),dd);dl.append(d)}
+  $('rev').replaceChildren(el('p',v.sum,'big'),el('p','Assessed '+nice(v.d)),dl,...(v.focus?[el('p','Focus for the coming week: '+v.focus)]:[]));
+  const have=new Set(S.goals.map(g=>g.t));
+  $('tips').replaceChildren(...(v.tips||[]).filter(x=>!have.has(x.t)).map(x=>{const d=el('div'),q=el('span',x.t),b=el('button','Add');if(x.y)q.append(el('small',x.y));b.ariaLabel='Add '+x.t;b.onclick=()=>{put(x);go()};d.append(q,b);return d}));
+}
+let judging=false;
+async function assess(auto){
+  if(!ready||judging||!sample)return;
+  const say2=t=>$('mmsg').textContent=t,all=S.log.concat(S.acts),str=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  if(!all.length&&!S.weeks.length){say2('There’s nothing to assess yet. Finish a goal, record something you did, or save a check-in first.');return}
+  judging=true;$('assess').disabled=true;say2('Looking at your progress…');if(auto)$('mon').scrollIntoView({block:'start'});
+  try{
+    const o=await callAI('assess',{today:day(),done:all.filter(l=>l.d>day(-60)).map(l=>({d:l.d,t:l.t,a:l.a||[]})).slice(-150),weeks:S.weeks.slice(-8),prev:S.reviews[S.reviews.length-1]||null,goals:S.goals.map(g=>g.t)},()=>basicAssess(all));
+    const sum=str(o?.summary,300);if(!sum)throw{code:'empty'};
+    const areas={};for(const k of Object.keys(ALL)){const a=o.areas?.[k];if(a)areas[k]={s:Object.hasOwn(ST,a.status)?a.status:'unknown',n:str(a.note,200)}}
+    S.reviews=[...S.reviews,{d:day(),sum,areas,focus:str(o.focus,200),tips:(Array.isArray(o.suggestions)?o.suggestions:[]).map(x=>({t:str(x?.goal,120),w:str(x?.improves,50),y:str(x?.why,160)})).filter(x=>x.t).slice(0,3)}].slice(-12);
+    say2('Based only on what you’ve recorded here.');go();
+  }catch(x){say2(x?.code==='not_granted'?'Claude needs your permission to assess your progress. Press the button again to allow it.':x?.code==='rate_limited'?'You’ve reached a usage limit. Try again a little later.':'The assessment didn’t work. Try again in a moment.')}
+  judging=false;$('assess').disabled=false;
+}
+$('assess').onclick=()=>assess();
+let mic=null,hear=false,base='',heard='',guess='',quiet=0;
+const micUI=()=>{$('mic').textContent=hear?'Listening… tap when done':'Tap and tell me';$('mic').classList.toggle('on',hear)};
+const words=()=>[base,heard,guess].map(x=>x.trim()).filter(Boolean).join(' ');
+async function finish(send){
+  if(!hear)return;hear=false;clearTimeout(quiet);
+  try{await mic.stop()}catch{}
+  micUI();const t=words();$('did').value=t;
+  if(!t)tell('I didn’t hear anything. Tap the button and try again.');else if(send)coach(t,null,true);
+}
+const heardSome=()=>{$('did').value=words();clearTimeout(quiet);quiet=setTimeout(()=>finish(true),3500)};
+$('mic').onclick=()=>{
+  if(hear)return finish(true);if(!ready||thinking)return;
+  const p=mic.start();hear=true;base=$('did').value;heard=guess='';micUI();tell('');
+  p.catch(x=>{hear=false;clearTimeout(quiet);micUI();if(x?.code==='not_granted'){$('micbox').hidden=true;tell('The microphone is off for this app, so you can type or use the quick buttons.')}else tell('The microphone didn’t start. Tap to try again, or type instead.')});
+};
+(async()=>{let m=null;try{m=speech()}catch{}
+  if(!m){$('nomic').hidden=false;return}
+  mic=m;$('micbox').hidden=false;
+  m.onPartial(({text})=>{if(hear||guess){guess=text;heardSome()}});
+  m.onFinal(({text})=>{heard+=' '+text;guess='';$('did').value=words();if(hear)heardSome()});
+  m.onState(({state,reason})=>{if(state==='idle'&&hear)setTimeout(()=>finish(reason!=='hidden'),300)});
+})();
+$('df').onsubmit=e=>{e.preventDefault();coach($('did').value)};
+
+
 
 function local(){if(ready)return;try{const x=JSON.parse(localStorage.getItem(KEY));if(x?.goals)S={...start(),...x}}catch{}ready=true;say('Your jar is saved in this browser, on this device only.');draw()}
+const QUICK={Study:'Studied','Sports and steps':'Moved',Satiety:'Ate well',Sun:'Got sun','Self and skills':'Built a skill',Social:'Connected'};
+$('quick').append(...Object.keys(QUICK).map(k=>{const b=document.createElement('button');b.type='button';b.textContent=QUICK[k];b.dataset.k=k;b.onclick=()=>{if(!ready)return;const id='q-'+day()+'-'+k,had=S.acts.some(x=>x.id===id);S.acts=S.acts.filter(x=>x.id!==id);if(!had)S.acts.push({id,d:day(),t:QUICK[k],a:[k],s:''});go()};return b}));
+let touched=false;
 const LV=['Not really','A little','Well'];
 let rate={},editing=false;
 const due=()=>day(-((new Date().getDay()-S.cday+7)%7));
@@ -216,12 +366,15 @@ const nice=d=>asDate(d).toLocaleDateString('en',{weekday:'long',day:'numeric',mo
 const last=()=>S.weeks[S.weeks.length-1];
 const marks=()=>{for(const b of $('rate').querySelectorAll('button'))b.setAttribute('aria-pressed',rate[b.dataset.a]===+b.dataset.v)};
 for(const a of Object.keys(ALL)){const d=document.createElement('div'),t=document.createElement('strong'),q=document.createElement('span');t.textContent=a;q.setAttribute('role','group');q.ariaLabel=a;
-  LV.forEach((l,v)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.a=a;b.dataset.v=v;b.onclick=()=>{rate[a]=v;marks()};q.append(b)});d.append(t,q);$('rate').append(d)}
+  LV.forEach((l,v)=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.dataset.a=a;b.dataset.v=v;b.onclick=()=>{touched=true;rate[a]=v;marks()};q.append(b)});d.append(t,q);$('rate').append(d)}
 marks();
 ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'].forEach((n,i)=>$('cday').add(new Option(n,i)));
 $('cday').onchange=e=>{if(ready){S.cday=+e.target.value;editing=false;go()}};
 function drawWeek(){
-  const l=last(),done=l&&l.d>=due(),n=S.log.filter(x=>x.d>=day(-6)).length;
+  for(const b of $('quick').children)b.setAttribute('aria-pressed',S.acts.some(x=>x.id==='q-'+day()+'-'+b.dataset.k));
+  const slip=cur();$('ask').textContent=slip&&!slip.done?'Did you do today’s slip? What else did you do?':'What did you do today?';
+  if(!touched&&!editing){rate={};for(const k of Object.keys(ALL)){const c=new Set(S.log.concat(S.acts).filter(x=>x.d>day(-7)&&x.a?.includes(k)).map(x=>x.d)).size;if(c)rate[k]=c>3?2:1}marks()}
+  const l=last(),done=l&&l.d>=due(),n=S.log.concat(S.acts).filter(x=>x.d>=day(-6)).length;
   $('cday').value=S.cday;$('wf').hidden=done&&!editing;$('wedit').hidden=!done||editing;
   const nx=day(7-((new Date().getDay()-S.cday+7)%7));
   $('wmsg').textContent=done?(editing?'Change anything you like, then save.':'This week is checked in. Next one: '+nice(nx)+'.'):'Your check-in is ready. You finished '+n+(n===1?' goal':' goals')+' in the last 7 days.';
@@ -239,7 +392,7 @@ $('wf').onsubmit=e=>{e.preventDefault();if(!ready)return;
   if(!Object.keys(rate).length){$('wmsg').textContent='Rate at least one area first.';$('rate').querySelector('button').focus();return}
   const w={d:editing?last().d:due(),a:rate,better:$('wbetter').value.trim(),change:$('wchange').value.trim()};
   S.weeks=[...S.weeks.filter(x=>x.d!==w.d),w].slice(-104);
-  rate={};editing=false;$('wf').reset();marks();go()};
+  rate={};editing=touched=false;$('wf').reset();marks();go();if(sample)assess(true)};
 
 local();
 }</script>
