@@ -64,7 +64,7 @@ body[data-v=today] .low section:not([data-t=today]),body[data-v=goals] .low sect
 #list{display:grid;gap:8px}#list div,form{display:flex;gap:8px}#list button,form button{flex:none}
 .moods{display:flex;flex-wrap:wrap;gap:8px}#main button{background:var(--go);color:#3b0a20;border-color:var(--go)}#gloss{font-weight:700}.moods button[aria-pressed=true],#main button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 #gen,#study{display:grid;gap:14px}#study[hidden]{display:none}#pgloss{font-weight:700}textarea{font:500 16px/1.45 Nunito,system-ui,sans-serif;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--wall);color:var(--ink);resize:vertical}
-#blist{display:grid;gap:18px}#blist:empty{display:none}.bg{border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}.bg h3{font-size:22px;line-height:1.15;overflow-wrap:anywhere}.bg .lv{display:flex;gap:6px;flex-wrap:wrap}.bg .lv b{padding:2px 12px;border-radius:14px;border:2px solid var(--line);font-size:14px}.bg .lv b.on{background:var(--go);border-color:var(--go);color:#3b0a20}.bar{height:16px;border-radius:8px;border:2px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}.bg ul{margin:0;padding-inline-start:20px;font-size:15px}.bg li.ok{opacity:.6;text-decoration:line-through}.bg form{margin-top:8px}.bg button{font-size:14px;padding:6px 14px}
+.grow{background:#ffd23f44;border-radius:10px;padding:12px;display:grid;gap:10px}#blist{display:grid;gap:18px}#blist:empty{display:none}.bg{border:2px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:10px}.bg h3{font-size:22px;line-height:1.15;overflow-wrap:anywhere}.bg .lv{display:flex;gap:6px;flex-wrap:wrap}.bg .lv b{padding:2px 12px;border-radius:14px;border:2px solid var(--line);font-size:14px}.bg .lv b.on{background:var(--go);border-color:var(--go);color:#3b0a20}.bar{height:16px;border-radius:8px;border:2px solid var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--go)}.bg ul{margin:0;padding-inline-start:20px;font-size:15px}.bg li.ok{opacity:.6;text-decoration:line-through}.bg form{margin-top:8px}.bg button{font-size:14px;padding:6px 14px}
 #bf{display:grid;gap:18px;margin-top:12px}#bf b{display:block;font:600 18px Fredoka,Nunito,sans-serif}#bf fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}#bf legend{padding:0}.bg dl{margin:0 0 10px;display:grid;gap:6px;font-size:15px}.bg dt{font-weight:700}.bg dd{margin:0;overflow-wrap:anywhere}.bg .num{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:0}.bg .num label{display:grid;gap:2px;font-size:14px}.bg .num input{width:120px}#bf label{display:grid;gap:4px}.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}#bf .go{justify-self:start}
 #micbox{display:grid;gap:8px;justify-items:start}#micbox[hidden]{display:none}#mic{font-size:20px;min-height:64px;padding:12px 32px;border-radius:32px}#mic.on{background:var(--table);border-color:var(--table);color:#fff;animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px #ffd23f66}}
 .tiny{font-size:14px}#wd:has(#wf[hidden]){display:none}.fold>summary{font:600 21px Fredoka,Nunito,sans-serif;padding-block:12px}.fold>div{display:grid;gap:14px;padding-block:6px 14px}body[data-v=more] .in{gap:4px}.fold{border-bottom:2px solid var(--line)}#typebox #df{margin-top:6px}#bf .st{display:none}#bf .st.on{display:grid;gap:8px}#bstep{font-weight:700}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px;font-weight:700}#recf{display:grid;gap:10px;justify-items:start}#kf{flex-wrap:wrap;margin-block:10px}#kf input{flex:1 1 200px}#df{display:grid;gap:10px;justify-items:start}h3{font:600 18px Fredoka,Nunito,sans-serif;margin:0}#sup{display:grid;gap:10px}#sup[hidden]{display:none}
@@ -94,7 +94,7 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 <p id="bslots"></p><p id="won" hidden></p>
 <details id="badd"><summary>Add a big goal</summary><div class="moods" id="btpl" role="group" aria-label="Ready-made big goals"></div>
 <form id="bf" novalidate><p id="bstep"></p><div class="st"><label><b>Specific</b>What exactly do you want to achieve?<input id="bt" maxlength="90" placeholder="Hold a 10-minute conversation in Spanish"></label>
-<div class="row" style="justify-content:start"><button type="button" id="bai">Make it SMART with AI</button></div></div><div class="st"><fieldset><legend><b>Measurable</b>What number shows you’re getting there?</legend><label>What I’ll count<input id="bu" maxlength="40" placeholder="minutes, pages, tests passed"></label><div class="pair"><label>Where I am now<input id="b0" type="number" step="any" inputmode="decimal" value="0"></label><label>My target<input id="b1" type="number" step="any" inputmode="decimal"></label></div></fieldset></div><div class="st"><label><b>Relevant</b>Why does this matter to you now?<input id="bw" maxlength="160"></label></div><div class="st"><label><b>Time-bound</b>When will you reach it?<input id="bd" type="date"></label></div><div class="st"><fieldset><legend><b>Achievable</b>Can you fit it into your life?</legend><label>Small steps I can do each week<select id="bp"><option>2</option><option selected>3</option><option>5</option><option>7</option></select></label><p id="brate" class="tiny" role="status"></p><div class="moods" id="bsure" role="group" aria-label="How doable it feels"></div></fieldset></div><div class="row" style="justify-content:start"><button type="button" id="bback">Back</button><button class="go" id="bgo">Next</button><button type="button" id="bcancel" hidden>Cancel</button></div></form></details><p id="bmsg" role="status" hidden></p></section>
+<div class="row" style="justify-content:start"><button type="button" id="bai">Make it SMART with AI</button></div></div><div class="st"><fieldset><legend><b>Measurable</b>What number shows you’re getting there?</legend><label>What I’ll count<input id="bu" maxlength="40" placeholder="minutes, pages, tests passed"></label><div class="pair"><label>Where I am now<input id="b0" type="number" step="any" inputmode="decimal" value="0"></label><label>My target<input id="b1" type="number" step="any" inputmode="decimal"></label></div></fieldset></div><div class="st"><label><b>Relevant</b>Why does this matter to you now?<input id="bw" maxlength="160"></label></div><div class="st"><label><b>Time-bound</b>When will you reach it?<input id="bd" type="date"></label></div><div class="st"><fieldset><legend><b>Achievable</b>Can you fit it into your life?</legend><label>Small steps I can do each week<select id="bp"><option>2</option><option selected>3</option><option>5</option><option>7</option><option>10</option><option>14</option></select></label><p id="brate" class="tiny" role="status"></p><div class="moods" id="bsure" role="group" aria-label="How doable it feels"></div></fieldset></div><div class="row" style="justify-content:start"><button type="button" id="bback">Back</button><button class="go" id="bgo">Next</button><button type="button" id="bcancel" hidden>Cancel</button></div></form></details><p id="bmsg" role="status" hidden></p></section>
 <section data-t="progress"><h2>Your last 7 days</h2><div id="week"></div><ul id="log"></ul><div id="sup" hidden><h3>What your goals supported in the last 30 days</h3><div id="bars"></div></div></section>
 <section data-t="progress"><h2>Weekly check-in</h2><p id="wmsg" role="status"></p><p id="focus" hidden></p>
 <details id="wd"><summary>Do my check-in</summary><form id="wf" hidden><p>How did each area go? Your records are filled in already.</p><div id="rate"></div>
@@ -113,7 +113,7 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 <div class="row" style="justify-content:start"><button class="go" id="make">Make goals</button><button type="button" id="all" hidden>Add all to jar</button></div></form>
 <p id="gmsg" role="status" hidden></p><div id="ideas" class="cards"></div></div></details></section>
 <section data-t="more"><details class="fold"><summary>Slips in your jar</summary><div><p>Change any slip, remove it, or add your own. Crossed-out ones are finished.</p>
-<form id="f"><input id="add" aria-label="New goal" maxlength="120" placeholder="Add a small goal"><button class="go">Add</button></form>
+<div class="row" style="justify-content:start"><button type="button" class="go" id="fw">Fresh 30 for this week</button><button type="button" id="fwu" hidden>Undo refresh</button></div><p id="fwm" role="status" hidden></p><form id="f"><input id="add" aria-label="New goal" maxlength="120" placeholder="Add a small goal"><button class="go">Add</button></form>
 <p id="gone" hidden><span></span> <button id="undo">Undo</button></p><div id="list"></div></div></details></section>
 <section data-t="more"><details class="fold"><summary>Reward for every 10 finished slips</summary><div><input id="reward" aria-label="Reward" maxlength="120" placeholder="A nice coffee, a film night…"></div></details></section>
 <section data-t="more"><details class="fold"><summary>Backup</summary><div><p>Your progress is saved only in this browser. Save a backup now and then, or use one to move to another device. It doesn’t include your Claude key.</p><div class="row" style="justify-content:start"><button type="button" id="bksave">Save a backup</button><button type="button" id="bkopen">Restore a backup</button><button type="button" id="bkundo" hidden>Undo restore</button></div><input type="file" id="bkfile" accept="application/json,.json" hidden aria-label="Backup file"><p id="bkmsg" role="status" hidden></p></div></details></section>
@@ -127,7 +127,7 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 
 <script>{
 const $=i=>document.getElementById(i),KEY='goal-jar',COL=['#ffd23f','#2f9fd0','#ff7a59','#fffdf8','#7b5cc4','#3fb68b'];
-const start=()=>({goals:['Walk for 10 minutes','Stretch for 5 minutes','Drink a glass of water before each meal','Eat one extra fruit or vegetable','Go to bed 15 minutes earlier','Read 5 pages','Learn 3 new words in another language','Write down 3 good things about today','Sit quietly for 5 minutes','Learn one new thing','Tidy one drawer','Delete 20 old photos','Clean your desk or table','Pick one thing to give away','Do one small task you have been putting off','Message an old friend','Give someone a sincere compliment','Help someone with something small','Spend one hour without your phone','Draw, cook, or make something','Wild card: you choose today','Wild card: repeat your favourite'].map((t,i)=>({id:'g'+i,t})),done:[],today:null,log:[],reward:'',subjects:'',weeks:[],cday:5,acts:[],reviews:[],big:[],adds:[],won:[]});
+const start=()=>({goals:['Walk for 10 minutes','Stretch for 5 minutes','Drink a glass of water before each meal','Eat one extra fruit or vegetable','Go to bed 15 minutes earlier','Read 5 pages','Learn 3 new words in another language','Write down 3 good things about today','Sit quietly for 5 minutes','Learn one new thing','Tidy one drawer','Delete 20 old photos','Clean your desk or table','Pick one thing to give away','Do one small task you have been putting off','Message an old friend','Give someone a sincere compliment','Help someone with something small','Spend one hour without your phone','Draw, cook, or make something','Wild card: you choose today','Wild card: repeat your favourite'].map((t,i)=>({id:'g'+i,t})),done:[],today:null,log:[],reward:'',subjects:'',weeks:[],cday:5,acts:[],reviews:[],big:[],adds:[],won:[],fresh:'',old:null});
 let S=start(),ready=false,ref=null,busy=false,dirty=false,removed=null;
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()+o);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 const asDate=s=>new Date(s+'T12:00');
@@ -153,12 +153,14 @@ function draw(){
   if(!ready)return;
   if(t){
     $('goal').textContent=t.text;
-    $('hint').textContent=t.done?'Done for today. Come back tomorrow for a new slip.':'Your goal for today';
-    if(t.done&&t.b&&bigOf(t.b)&&!t.fb)for(const[x,n,y]of[['Too easy',2,'Those steps felt easy.'],['Just right',.5,'You’re doing these steady steps well.'],['Too hard',-2,'Those steps felt hard.']])btn(x,()=>{t.fb=x;rateStep(t.b,n,y);go()});
-    if(t.done&&sample&&!t.b){btn('What does this support?',()=>coach(t.text,t.date),1)}
-    if(t.done&&!t.fb)btn('Undo',()=>{S.done=S.done.filter(i=>i!==t.id);S.log=S.log.filter(l=>l.d!==t.date);t.done=false;go()});
-    else{btn('I did it',()=>{slipDone(t);topUp();go()},1);
-      if(!t.swapped&&L.length)btn('Swap once',()=>pull(t.id))}
+    $('hint').textContent=picking&&t.done?'Which goal should it come from?':t.done?'Done! That’s enough for today, or take a bonus slip.':t.prev?'Bonus slip':'Your goal for today';
+    if(t.done&&t.b&&bigOf(t.b)&&!t.fb&&!picking)for(const[x,n,y]of[['Too easy',2,'Those steps felt easy.'],['Just right',.5,'You’re doing these steady steps well.'],['Too hard',-2,'Those steps felt hard.']])btn(x,()=>{t.fb=x;rateStep(t.b,n,y);go()});
+    if(t.done&&sample&&!t.b&&!picking){btn('What does this support?',()=>coach(t.text,t.date),1)}
+    if(t.done){
+      if(L.length||S.big.length){if(!picking)btn('Give me another',()=>{picking=true;draw()},1);else{btn('Surprise me',()=>pull(null,''),1);for(const b of S.big)btn(b.t.length>30?b.t.slice(0,28)+'…':b.t,()=>pull(null,b.id))}}
+      if(!t.fb&&!picking)btn('Undo',()=>{S.done=S.done.filter(i=>i!==t.id);S.log=S.log.filter(l=>!sameSlip(l,t));t.done=false;go()});
+    }else{btn('I did it',()=>{slipDone(t);topUp();go()},1);
+      if(!t.swapped&&L.length)btn('Swap once',()=>pull(t.id));if(t.prev)btn('Not now',()=>{S.today=t.prev;go()})}
   }else if(L.length){$('hint').textContent='Tap the jar to pull today’s goal.';btn('Pull a slip',()=>pull(),1)}
   if((fin>=10||!L.length)&&(!t||t.done)){
     const any=S.goals.length;
@@ -189,11 +191,17 @@ function row(g){
   b.onclick=()=>{const n=S.goals.findIndex(q=>q.id===g.id);if(n<0)return;removed={g:S.goals[n],n};S.goals.splice(n,1);$('gone').hidden=false;$('gone').firstChild.textContent='Removed “'+g.t+'”.';go()};
   d.append(i,b);return d}
 function go(){draw();save()}
-function pull(swap){
-  if(!ready||(cur()&&!swap))return;
-  const L=left();if(!L.length)return;
+let picking=false;
+const sameSlip=(l,t)=>l.d===t.date&&(l.k?l.k===t.id:l.t===t.text);
+function pull(swap,from){
+  const old=cur();if(!ready||(old&&!swap&&!old.done))return;
+  if(old&&!swap&&from===undefined){picking=true;draw();return}
+  let L=left();if(swap&&old?.only)L=L.filter(g=>g.b===old.only);
+  if(from){topUp();L=left().filter(g=>g.b===from)}
+  picking=false;if(!L.length){draw();return}
+  const {prev,...was}=old||{};
   const B=L.filter(g=>g.b),O=L.filter(g=>!g.b),P=B.length&&(!O.length||Math.random()<.75)?B:O.length?O:L,g=P[Math.floor(Math.random()*P.length)];
-  S.today={date:day(),id:g.id,text:g.t,w:g.w||'',a:g.a||[],b:g.b||'',swapped:!!swap,done:false};go();
+  S.today={date:day(),id:g.id,text:g.t,w:g.w||'',a:g.a||[],b:g.b||'',swapped:!!swap,done:false};if(swap&&prev)S.today.prev=prev;if(old&&!swap)S.today.prev=was;if(from||(swap&&old?.only))S.today.only=from||old.only;go();
   for(const[e,c]of[[$('jar'),'shake'],[$('slip'),'pop']]){e.classList.remove(c);e.getBoundingClientRect();e.classList.add(c)}
 }
 $('jar').onclick=()=>pull();
@@ -205,7 +213,8 @@ const VIEWS=['today','goals','progress','more'];
 function view(v){if(!VIEWS.includes(v))v='today';document.body.dataset.v=v;for(const b of $('nav').children)b.dataset.v===v?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
 $('nav').onclick=e=>{const v=e.target.dataset?.v;if(v){history.replaceState(null,'','#'+v);view(v);scrollTo(0,0)}};
 addEventListener('hashchange',()=>view(location.hash.slice(1)));view(location.hash.slice(1));
-let shown=day();const tick=()=>{if(shown!==day()){shown=day();rollover();draw();save()}};setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const x=JSON.parse(e.newValue);if(x?.goals){S={...start(),...x};draw()}}catch{}});
+let shown=day();const tick=()=>{if(shown!==day()){shown=day();picking=false;rollover();draw();save()}};setInterval(tick,30000);document.addEventListener('visibilitychange',tick);
 
 const LIB={
 'Sports and steps':[[5,'Fitness','Walk for 5 minutes and write down your steps'],[10,'Fitness','Walk for 10 minutes and note your step count'],[20,'Fitness','Walk for 20 minutes and note how far you went'],[5,'Strength','Do slow wall push-ups for a minute and note how many'],[5,'Strength','Stand up from a chair 10 times and note how it felt'],[5,'Balance','Stand on each leg near a wall and time it'],[5,'Flexibility','Stretch your back, legs and shoulders, then rate how loose you feel'],[10,'Mobility','Follow a short stretching routine and note one move to repeat'],[5,'Steps','Take the stairs once today and mark it down'],[10,'Steps','Take two short walking breaks and tick off each one'],[20,'Skill','Practise one sport skill and count your good attempts'],[10,'Energy','Walk after a meal and rate your energy before and after']],
@@ -266,7 +275,7 @@ function basicRecord(text,jar,slip,recent){
   const pool=k=>(k==='Study'?study():LIB[k]).filter(x=>x[0]<=10),rand=L=>L[Math.floor(Math.random()*L.length)],next=[];
   const low=Object.keys(ALL).filter(k=>!got.includes(k)).sort((a,b)=>count(a)-count(b))[0];
   if(done.length||yes){if(low){const x=rand(pool(low));next.push({goal:x[2],improves:x[1],kind:'complement',why:low+' has had little attention lately'})}if(got[0]){const x=rand(pool(got[0]));next.push({goal:x[2],improves:x[1],kind:'improve',why:'Builds on what you did for '+got[0]})}}
-  return{slip:yes?{did:true,areas:areas(slip.text),supports:''}:null,done,next,message:done.length||yes?'Sorted by simple word matching, because the AI isn’t available right now.':'I couldn’t find a finished goal there. Try something like “walked 20 minutes”.'};
+  return{slip:yes?{did:true,areas:areas(slip.text),supports:''}:null,done,next,message:done.length||yes?'Sorted by simple word matching, because '+whyNo()+'.':'I couldn’t find a finished goal there. Try something like “walked 20 minutes”.'};
 }
 function basicAssess(all){
   const A={},first=all.length?all.map(l=>l.d).sort()[0]:day();let att=0;
@@ -274,7 +283,7 @@ function basicAssess(all){
     const s=early?'unknown':c>p&&p?'growing':c?'steady':att<2?(att++,'attention'):'unknown';A[k]={status:s,note:c+' recorded this week'+(early?'':', '+p+' the week before')+'.'}}
   const low=Object.keys(ALL).sort((a,b)=>parseInt(A[a].note)-parseInt(A[b].note)),n=all.filter(l=>l.d>day(-7)).length;
   const tips=low.slice(0,3).map(k=>{const L=(k==='Study'?study():LIB[k]).filter(x=>x[0]<=10),x=L[Math.floor(Math.random()*L.length)];return{goal:x[2],improves:x[1],why:k+': '+A[k].note}});
-  return{summary:'You recorded '+n+(n===1?' goal':' goals')+' in the last 7 days. This is a simple count, because the AI isn’t available right now.',areas:A,focus:'Do one small thing for '+low[0],suggestions:tips};
+  return{summary:'You recorded '+n+(n===1?' goal':' goals')+' in the last 7 days. This is a simple count, because '+whyNo()+'.',areas:A,focus:'Do one small thing for '+low[0],suggestions:tips};
 }
 $('recf').onsubmit=async e=>{
   e.preventDefault();const tell=t=>{$('imsg').textContent=t;$('imsg').hidden=false};
@@ -301,12 +310,34 @@ $('kf').onsubmit=async e=>{
 };
 $('kdel').onclick=()=>{try{localStorage.removeItem(KEYNAME)}catch{}$('apikey').value='';kSay('Key removed from this browser.');kUI()};
 kUI();
+let limited=false;
+const back=()=>{const d=new Date();d.setUTCHours(24,0,0,0);return d.toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'})};
+const whyNo=()=>limited?'today’s free AI uses are finished (they come back at '+back()+')':'the AI isn’t available right now';
+function basicSmart(t){
+  const has=x=>new RegExp('\\b('+x+')','i').test(t),short=t.length>40?t.slice(0,38)+'…':t,G=(specific,unit,target,weeks,stepsPerWeek)=>({goal:{specific,unit,start:0,target,weeks,stepsPerWeek},basic:true});
+  const m=t.match(/(\d+(?:\.\d+)?)\s+([\p{L}][\p{L} -]{1,30})/u);
+  if(has('weight|calorie|kilos?\\b|kg\\b|slim|thin\\b|fat\\b'))return G('Be gently active on 4 days a week','active days a week',4,12,3);
+  if(m&&!/^(minutes?|hours?|days?|weeks?|months?|years?|am|pm)\b/i.test(m[2]))return G(t.slice(0,90),m[2].trim().split(/\s+(?:a|an|per|each|every|in|by|on|for|before|this|with|and)\b/i)[0].split(/\s+/).slice(0,3).join(' '),+m[1],12,3);
+  if(has(KITS[0][0].source.slice(4,-1)))return G('Review 50 medical topics and pass a self-test on each','topics passed',50,26,3);
+  if(has('ai\\b|artificial|machine learning'))return G('Build 6 small AI projects that solve real problems','projects finished',6,26,2);
+  if(has('business|startup|sell|shop|store|entrepreneur'))return G('Learn what customers need by interviewing 20 of them','customer interviews',20,26,2);
+  if(has('cod(e|ing)|program|python|website|app\\b'))return G('Build 6 small coding projects and share each one','projects finished',6,26,3);
+  if(has('english|spanish|french|arabic|german|turkish|language|chinese|japanese|korean|italian'))return G('Hold a 10-minute conversation in '+((t.match(/english|spanish|french|arabic|german|turkish|chinese|japanese|korean|italian/i)||[])[0]?.replace(/^./,c=>c.toUpperCase())||'a new language'),'minutes of conversation',10,16,5);
+  if(has('read|book'))return G('Finish 6 books and write three lessons from each','books finished',6,26,5);
+  if(has('writ|novel|blog|story'))return G('Write 30 pages','pages written',30,12,3);
+  if(has('walk|run|gym|fit|exercis|sport|active|strong|swim'))return G('Be active for 30 minutes, 4 days a week','active days a week',4,12,3);
+  if(has('sleep|bedtime'))return G('Keep a steady bedtime on 40 nights','nights kept',40,8,5);
+  if(has('money|save|saving|budget|debt'))return G('Follow a written budget for 12 weeks','weeks on budget',12,12,2);
+  if(has('exam|study|grade|school|universit|test'))return G('Finish 30 focused study sessions for: '+short,'study sessions',30,10,3);
+  return G('Finish 24 practice sessions for: '+short,'practice sessions',24,12,2);
+}
 async function callAI(kind,data,basic){
   const words=kind==='ladder'||kind==='smart'?data.text+' '+data.why:kind==='record'?data.text:data.done.map(x=>x.t).join(' ')+' '+data.weeks.map(w=>w.better+' '+w.change).join(' ');
   if(RISK.test(words))return{done:[],next:[],message:CARE,summary:CARE,areas:{},focus:'',suggestions:[]};
   try{
     const res=await fetch('/api/coach',{method:'POST',headers:{'content-type':'application/json',...(ownKey()?{'x-own-key':ownKey()}:{})},body:JSON.stringify({kind,...data}),signal:AbortSignal.timeout(50000)});
     if(ownKey()&&kBad[res.status]){kSay(kBad[res.status]);$('keybox').open=true;$('keybox').closest('.fold').open=true}
+    limited=false;if(res.status===429)limited=(await res.json().catch(()=>({})))?.error==='daily_limit';
     if(!res.ok)throw 0;const o=await res.json();if(!o||typeof o!=='object')throw 0;return o;
   }catch{return basic()}
 }
@@ -411,32 +442,68 @@ $('quick').append(...Object.keys(QUICK).map(k=>{const b=document.createElement('
 const AK={S:'Study',K:'Self and skills',O:'Social',P:'Sports and steps',E:'Satiety',U:'Sun'},LN=['Easy','Medium','Stretch'];
 const TPL={"language": ["Hold a 10-minute conversation in a new language", "vocab|grammar|spanish|english|arabic|french|german|turkish|language|translat", [[1, "S", "Vocabulary", "Learn five new words and use each in a sentence"], [1, "S", "Listening", "Listen to 5 minutes and write every word you recognise"], [1, "K", "Speaking", "Say five sentences about your day out loud"], [1, "S", "Reading", "Read a short text and circle the words you know"], [1, "S", "Memory", "Test yourself on yesterday’s words and note your score"], [1, "O", "Confidence", "Greet someone in the language, or record yourself doing it"], [2, "S", "Writing", "Write five sentences about today and correct the mistakes"], [2, "K", "Speaking", "Describe a picture out loud for one minute and record it"], [2, "S", "Listening", "Watch a short clip without subtitles, then check what you missed"], [2, "S", "Grammar", "Learn one grammar rule and write five examples"], [2, "O", "Conversation", "Exchange three messages in the language with someone"], [2, "S", "Memory", "Retest last week’s words and keep the ones you missed"], [3, "O", "Conversation", "Have a 10-minute conversation and note three words you needed"], [3, "K", "Speaking", "Talk about one topic for three minutes without notes and record it"], [3, "S", "Reading", "Read a news story and sum it up in four sentences"], [3, "S", "Writing", "Write half a page and ask someone to correct it"], [3, "S", "Listening", "Listen to a podcast for 15 minutes and write the main ideas"], [3, "K", "Fluency", "Record the same talk as last month and compare them"]], ["minutes of conversation", 0, 10]], "fit": ["Walk for 30 minutes, 4 days a week", "walk|ran|run|gym|steps|swim|swam|stretch|exercis|workout|bike|cycl|yoga|football|padel|tennis", [[1, "P", "Steps", "Walk for 10 minutes and note your steps"], [1, "P", "Mobility", "Stretch your back, hips and shoulders for 5 minutes"], [1, "P", "Strength", "Do 8 slow wall push-ups and note how they felt"], [1, "P", "Balance", "Stand on each leg near a wall and time it"], [1, "U", "Fresh air", "Walk outside in the cool hours and log the minutes"], [1, "K", "Recovery", "Set a bedtime for tonight and note whether you kept it"], [2, "P", "Endurance", "Walk for 20 minutes and note the distance"], [2, "P", "Strength", "Do two gentle rounds of chair stands and count them"], [2, "P", "Habit", "Take three short walking breaks and tick off each one"], [2, "P", "Technique", "Learn one exercise from a trusted source and practise the form"], [2, "E", "Energy", "Plan a filling meal for an active day and write it down"], [2, "O", "Support", "Invite someone to walk with you and set a day"], [3, "P", "Endurance", "Walk for 30 minutes at a pace where you can still talk"], [3, "P", "Strength", "Do a short beginner strength routine and log each exercise"], [3, "P", "Progress", "Repeat a walk from last month and compare how it felt"], [3, "K", "Planning", "Plan three active days and one rest day for next week"], [3, "P", "Skill", "Practise one sport skill for 20 minutes and count good attempts"], [3, "K", "Recovery", "Take a rest day on purpose and write how your body feels"]], ["walks a week", 0, 4]], "money": ["Save a set amount of money", "budget|saved|saving|spent|spending|money|subscription|bank", [[1, "K", "Awareness", "Write down everything you spent today"], [1, "K", "Awareness", "Check your balance and write it down"], [1, "K", "Habit", "Skip one small purchase you don’t need and note the amount"], [1, "K", "Order", "List the subscriptions you pay for"], [1, "K", "Planning", "Choose one thing you are saving for and write its price"], [1, "S", "Knowledge", "Learn one money word and write what it means"], [2, "K", "Planning", "Write a simple budget for next week"], [2, "K", "Saving", "Put a small, comfortable amount aside and record it"], [2, "K", "Order", "Cancel or keep one subscription after checking you use it"], [2, "K", "Comparing", "Compare two prices before one purchase and note the difference"], [2, "K", "Review", "Add up last week’s spending in three groups"], [2, "O", "Support", "Ask someone you trust how they manage their budget"], [3, "K", "Review", "Compare this month’s spending with last month’s and note one change"], [3, "K", "Planning", "Write a monthly budget with needs, wants and savings"], [3, "K", "Safety", "List one unexpected cost and plan how you would cover it"], [3, "K", "Saving", "Work out how many weeks remain until you reach your savings target"], [3, "S", "Knowledge", "Learn how one fee or interest charge works and write an example"], [3, "K", "Habit", "Choose one spending rule for next month and write it down"]], ["saved", 0, ""]]};
 const GENERAL=[[1, "K", "Clarity", "Write one sentence on what success looks like for: #"], [1, "S", "Knowledge", "Learn one basic fact that helps with: #"], [1, "K", "Momentum", "Spend 5 minutes on: # and note what you did"], [1, "K", "Planning", "Write the next three tiny steps for: #"], [1, "O", "Support", "Tell one person about your goal: #"], [1, "K", "Focus", "Remove one thing that gets in the way of: #"], [2, "K", "Practice", "Spend 15 minutes practising for: # and write one result"], [2, "S", "Knowledge", "Read or watch one lesson about: # and write three points"], [2, "O", "Advice", "Ask someone with experience one question about: #"], [2, "K", "Review", "Write what worked and what didn’t this week for: #"], [2, "K", "Proof", "Save one sample of your progress on: #"], [2, "K", "Planning", "Set times for two steps next week toward: #"], [3, "K", "Challenge", "Try the part you find hardest for 20 minutes: #"], [3, "O", "Feedback", "Show someone your progress and ask for one improvement: #"], [3, "K", "Comparison", "Compare today’s progress with last month’s for: #"], [3, "S", "Mastery", "Teach someone one thing you learned about: #"], [3, "K", "Milestone", "Choose the next milestone and a date for: #"], [3, "K", "Improvement", "Fix one weak spot and write what changed for: #"]];
+const KITS=[["medic|clinic|anatom|doctor|nurs|patient", "medic|clinic|anatom|patient|pharmac|physiolog|patholog|surg|diagnos|hospital|ward|disease|symptom|ecg|histology|biochem", [[1, "S", "Clinical reasoning", "Learn one symptom and write three possible causes"], [1, "S", "Medical language", "Learn five medical terms and test yourself without notes"], [1, "S", "Anatomy", "Label one body system diagram from memory, then check it"], [1, "S", "Vital signs", "Write the normal adult ranges for four vital signs, then check them"], [1, "S", "Medicines", "Learn one common medicine, its main use and one key side effect"], [1, "S", "Exam practice", "Do five exam-style questions and note your score"], [1, "O", "Clear communication", "Explain one condition in simple words in one minute"], [1, "K", "Curiosity", "Write one question you could not answer today and find the answer"], [1, "K", "Patient safety", "Practise the hand hygiene steps and check them against WHO guidance"], [1, "K", "Compassion", "Write two lines about a moment you showed patience today"], [1, "O", "Listening", "Let someone finish speaking without interrupting, then sum up what they said"], [1, "K", "Staying well", "Take a 5-minute break from studying and note your energy after"], [2, "S", "Learning from mistakes", "Do 10 exam-style questions and write why each mistake happened"], [2, "S", "Knowledge", "Summarise one disease on one page: causes, signs, tests, treatment"], [2, "S", "Clinical reasoning", "Compare two similar conditions in a small table from memory"], [2, "O", "History taking", "Practise taking a history with a friend and ask for one tip"], [2, "K", "Examination skills", "Practise one examination routine on a willing friend and tick off a checklist"], [2, "S", "Evidence", "Read one guideline summary and write three practical points"], [2, "S", "Long-term memory", "Retest yourself on last week’s mistakes and note your score"], [2, "O", "Clear communication", "Explain a diagnosis without jargon and ask a friend to repeat it back"], [2, "K", "Reflection", "Write what you learned from one experience, with no patient details"], [2, "S", "Interpretation", "Work through one practice ECG or X-ray and check your reading"], [2, "O", "Asking for help", "Ask a teacher or senior one specific question and write the answer"], [2, "K", "Planning", "Choose next week’s three most important topics and set times"], [3, "S", "Clinical reasoning", "Solve one practice case from symptoms to plan, then check a guideline"], [3, "S", "Exam readiness", "Do 20 timed exam-style questions and compare with your last score"], [3, "O", "Teaching", "Teach one topic for 10 minutes and note the questions you were asked"], [3, "S", "Research skills", "Read one abstract and write its question, result and one limitation"], [3, "K", "Clinical skills", "Do one full practice station with a partner and a checklist"], [3, "O", "Difficult conversations", "Role-play giving difficult news and ask for feedback"], [3, "O", "Presenting", "Present a practice case in under 3 minutes and record yourself"], [3, "K", "Growth", "Ask for feedback on one skill and choose one change"], [3, "S", "Weak spots", "Make a one-page revision sheet for your weakest topic"], [3, "O", "Teamwork", "Practise a handover using SBAR and check that nothing is missing"], [3, "K", "Ethics", "Read one ethics case and write both sides and your choice"], [3, "S", "Self-directed learning", "Find one gap from this week and close it using two trusted sources"]]], ["business|customer|startup|entrepreneur|sell|shop|store", "business|customer|sales|sold|market|pitch|competitor|pricing|profit|supplier|startup", [[1, "O", "Customers", "Ask one person about a problem they would pay to solve"], [1, "K", "Ideas", "Write three problems people around you complain about"], [1, "S", "Knowledge", "Learn one business term and write an example of it"], [1, "K", "Clarity", "Describe your idea in one sentence and say it out loud"], [1, "S", "Market", "Find three competitors and note one strength of each"], [1, "K", "Numbers", "List every cost of making and selling one product"], [2, "O", "Customers", "Interview one possible customer and write their exact words"], [2, "K", "Pricing", "Work out the profit on one product after all its costs"], [2, "O", "Selling", "Practise a 60-second pitch and ask for one improvement"], [2, "S", "Market", "Compare the prices of three competitors in a small table"], [2, "K", "Testing", "Write one guess about your customers and a cheap way to test it"], [2, "S", "Learning", "Study one small business and write what it does well"], [3, "O", "Selling", "Offer your product or idea to three people and record each answer"], [3, "K", "Testing", "Run one small test and write what the result changes"], [3, "K", "Numbers", "Write a one-page plan: customer, problem, price, costs, next step"], [3, "O", "Feedback", "Ask a business owner for honest feedback and choose one change"], [3, "K", "Improvement", "Fix the most common complaint you have heard and note the result"], [3, "S", "Review", "Compare this month’s numbers with last month’s and choose one action"]]], ["ai\\b|artificial intelligence|machine learning|chatbot|coding", "ai\\b|prompt|python|coding|coded|chatbot|machine learning|language model|automation", [[1, "S", "Knowledge", "Learn one AI term and explain it in your own words"], [1, "K", "Prompting", "Write one prompt, improve it twice and save the best version"], [1, "S", "Judgement", "Check one AI answer against a trusted source and note any mistake"], [1, "K", "Ideas", "List three tasks in your week that AI could help with"], [1, "S", "Safety", "Write down three things you should never paste into an AI tool"], [1, "K", "Practice", "Use AI to quiz you on a topic and note your score"], [2, "K", "Prompting", "Compare two prompts for the same task and write why one worked better"], [2, "S", "Knowledge", "Watch one lesson on how language models work and write three points"], [2, "K", "Building", "Follow one short beginner coding lesson and save your result"], [2, "K", "Workflow", "Use AI on one real task and note the time it saved"], [2, "S", "Judgement", "Find one weakness of an AI tool by testing it five times"], [2, "O", "Sharing", "Show someone one useful AI trick and note their question"], [3, "K", "Building", "Work on your AI project for 20 minutes and save a new version"], [3, "K", "Testing", "Test your project with five examples and count the correct ones"], [3, "O", "Feedback", "Ask one person to try your project and write what confused them"], [3, "S", "Research", "Read about one AI study and write its result and one limitation"], [3, "K", "Improvement", "Fix one problem in your project and note what changed"], [3, "O", "Explaining", "Explain your project in two minutes and record yourself"]]]].map(k=>[new RegExp('\\b('+k[0]+')','i'),k[1],k[2]]);
+const kitOf=b=>TPL[b.tpl]||KITS.find(k=>k[0].test(b.t));
 const areasOf=t=>WORDS.filter(w=>w[1].test(t.replace(/\b(after|before|at) (breakfast|lunch|dinner)/gi,''))).map(w=>w[0]).slice(0,2);
 const bigOf=id=>S.big.find(b=>b.id===id);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const ladder=b=>[...(b.steps||[]),...(TPL[b.tpl]?TPL[b.tpl][2]:b.ai?[]:GENERAL).map(x=>({l:x[0],a:AK[x[1]],w:x[2],t:x[3].replace('#',()=>b.t).slice(0,160)}))];
+const ladder=b=>[...(b.steps||[]),...(b.ai&&!TPL[b.tpl]?[]:kitOf(b)?.[2]||GENERAL).map(x=>({l:x[0],a:AK[x[1]],w:x[2],t:x[3].replace('#',()=>b.t).slice(0,160)}))];
 const hist=id=>S.log.concat(S.acts).filter(x=>x.b===id);
-const matchBig=t=>S.big.find(b=>{if(TPL[b.tpl])return new RegExp('\\b('+TPL[b.tpl][1]+')','i').test(t);const W=b.t.toLowerCase().split(/[^\p{L}]+/u).filter(w=>w.length>3&&!/^(become|learn|better|with|more|have|from|into|that|this|good|great|minute|minutes|month|year|every)$/.test(w));return W.some(w=>t.toLowerCase().includes(w))})?.id||'';
+const matchBig=t=>S.big.find(b=>{const k=kitOf(b);if(k&&new RegExp('\\b('+k[1]+')','i').test(t))return true;const W=b.t.toLowerCase().split(/[^\p{L}]+/u).filter(w=>w.length>3&&!/^(become|learn|better|with|more|have|from|into|that|this|good|great|minute|minutes|month|year|every|need|needs|them|what|pass|each|review|build|small|solve|real|problem|problems|self|test|finish|complete|customers?|topics?|projects?|sessions?)$/.test(w));return W.some(w=>t.toLowerCase().includes(w))})?.id||'';
+function fill(b,want){
+  const open=S.goals.filter(g=>g.b===b.id&&!S.done.includes(g.id));let need=want-open.length;if(need<=0)return;
+  const inJar=new Set(open.map(g=>g.t)),when=t=>hist(b.id).filter(x=>x.t===t).map(x=>x.d).sort().pop()||'',far=l=>l===b.lvl?0:l<b.lvl?b.lvl-l:b.lvl===1?l:l+1;
+  const A=ladder(b).map(x=>[far(x.l),when(x.t),Math.random(),x]).sort((p,q)=>p[0]-q[0]||(p[1]<q[1]?-1:p[1]>q[1]?1:p[2]-q[2])).map(x=>x[3]),L=[...A.filter(x=>!inJar.has(x.t)),...A,...A];
+  L.slice(0,need).forEach(x=>S.goals.unshift({id:'b'+uid(),t:x.t,w:x.w,a:[x.a],b:b.id,l:x.l}));
+}
 function topUp(){
   for(const b of S.big){
-    const open=S.goals.filter(g=>g.b===b.id&&!S.done.includes(g.id)),L=ladder(b).filter(x=>x.l===b.lvl);
-    if(open.length>=4)continue;
-    const inJar=new Set(open.map(g=>g.t)),when=t=>hist(b.id).filter(x=>x.t===t).map(x=>x.d).sort().pop()||'';
-    L.filter(x=>!inJar.has(x.t)).map(x=>[when(x.t),Math.random(),x]).sort((p,q)=>p[0]<q[0]?-1:p[0]>q[0]?1:p[1]-q[1]).slice(0,4-open.length).forEach(([,,x])=>S.goals.unshift({id:'b'+uid(),t:x.t,w:x.w,a:[x.a],b:b.id,l:b.lvl}));
+    if(!b.kit&&!b.ai&&!TPL[b.tpl]&&kitOf(b)){b.kit=true;S.goals=S.goals.filter(g=>g.b!==b.id||g.own||S.done.includes(g.id)||g.id===cur()?.id)}
+    fill(b,4);
   }
+}
+// Each week: 30 slips, shared evenly between the big goals. Slips the person wrote or added stay.
+function freshWeek(){
+  if(!S.big.length)return;
+  const now=cur()?.id;S.old=S.goals;S.fresh=day();
+  S.goals=S.goals.filter(g=>S.done.includes(g.id)||g.id===now||g.own||(!g.b&&!/^g\d+$/.test(g.id))||/^u/.test(g.id));
+  S.big.forEach((b,i)=>{const open=S.goals.filter(g=>g.b===b.id&&!S.done.includes(g.id)&&g.id!==now).length,share=Math.floor(30/S.big.length)+(i<30%S.big.length?1:0);b.kit=true;fill(b,Math.max(open,share)+(S.goals.some(g=>g.id===now&&g.b===b.id&&!S.done.includes(now))?1:0))});
 }
 function setLevel(b,l,why){
   l=Math.min(3,Math.max(1,l));b.sc=0;if(l===b.lvl)return;
   b.msg=why+(l>b.lvl?' Moved up to ':' Moved down to ')+LN[l-1].toLowerCase()+' steps.';b.lvl=l;
-  const t=cur();S.goals=S.goals.filter(g=>g.b!==b.id||S.done.includes(g.id)||g.id===t?.id||g.own);topUp();
+  const t=cur(),n=S.goals.filter(g=>g.b===b.id&&!S.done.includes(g.id)).length;S.goals=S.goals.filter(g=>g.b!==b.id||S.done.includes(g.id)||g.id===t?.id||g.own);fill(b,Math.max(4,n));
 }
 function rateStep(id,n,why){const b=bigOf(id);if(!b)return;b.sc=(b.sc||0)+n;b.msg='';if(b.sc>=4)setLevel(b,b.lvl+1,why);else if(b.sc<=-4)setLevel(b,b.lvl-1,why)}
 function slipDone(t,a,x){
   t.done=true;S.done.push(t.id);
-  S.log=[...S.log.filter(l=>l.d!==t.date),{d:t.date,t:t.text,a:a?.length?a:t.a?.length?t.a:areasOf(t.text),s:x||'',b:t.b||matchBig(t.text)}].slice(-400);
+  S.log=[...S.log.filter(l=>!sameSlip(l,t)),{d:t.date,k:t.id,t:t.text,a:a?.length?a:t.a?.length?t.a:areasOf(t.text),s:x||'',b:t.b||matchBig(t.text)}].slice(-400);
 }
-function rollover(){const t=S.today;if(t&&t.date<day()&&!t.done&&!t.sk){t.sk=true;if(t.b)rateStep(t.b,-1,'A few steps were left undone.')}topUp()}
+function rollover(){const t=S.today;if(t&&t.date<day()&&!t.done&&!t.sk){t.sk=true;if(t.b&&!t.prev)rateStep(t.b,-1,'A few steps were left undone.')}if(S.big.length&&(!S.fresh||S.fresh<due())){freshWeek();say('30 fresh slips for this week are in your jar.')}topUp()}
 let bgone=null;
+const fm=t=>{$('fwm').textContent=t;$('fwm').hidden=false};
+$('fw').onclick=()=>{if(!ready)return;if(!S.big.length){fm('Add a big goal first, so the slips can support it.');return}freshWeek();$('fwu').hidden=false;go();fm('Done. 30 slips for your big goals are in the jar.')};
+$('fwu').onclick=()=>{if(!S.old)return;const have=new Set(S.old.map(g=>g.id));S.goals=[...S.goals.filter(g=>S.done.includes(g.id)&&!have.has(g.id)),...S.old];S.old=null;$('fwu').hidden=true;go();fm('Your earlier slips are back.')};
+const PER=[2,3,5,7,10,14];
+function growth(b){
+  const base=b.adj||b.from,n=Math.floor((asDate(day())-asDate(base))/6048e5);if(n<2)return null;
+  const end=k=>{const d=asDate(base);d.setDate(d.getDate()+7*k);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+  const c=k=>hist(b.id).filter(x=>x.d>=end(k-1)&&x.d<end(k)).length,w1=c(n),w2=c(n-1);
+  if(w1>b.per&&w2>b.per){
+    const per=PER.find(x=>x>b.per),has=isFinite(b.to)&&b.to!==null&&b.unit,now=b.now??b.from0,f=has?(now-b.from0)/(b.to-b.from0):0,gone=b.by?Math.min(1,(asDate(day())-asDate(b.from))/Math.max(1,asDate(b.by)-asDate(b.from))):1;
+    let to=null;if(has&&f>=gone&&f<1&&b.by>day()&&b.to>b.from0){const d=(b.to-b.from0)*1.3;to=Number.isInteger(b.to)&&Number.isInteger(b.from0)?b.from0+Math.max(b.to-b.from0+1,Math.round(d)):+(b.from0+d).toFixed(2)}
+    if(!per&&to===null)return null;
+    return{up:true,per,to,text:'You did '+w2+' and '+w1+' steps in the last two weeks, more than your plan of '+b.per+'. Raise it to '+[per?per+' steps a week':'',to!==null?'a target of '+nf(to)+' '+b.unit:''].filter(Boolean).join(' and ')+'?'};
+  }
+  if(w1<b.per/2&&w2<b.per/2){
+    const per=PER.filter(x=>x<b.per).pop(),did='The last two weeks were lighter: '+w2+' and '+w1+' steps. ';
+    if(per)return{per,text:did+'Lower your plan from '+b.per+' to '+per+' steps a week for now?'};
+    if(b.lvl>1)return{lvl:b.lvl-1,text:did+'Switch to '+LN[b.lvl-2].toLowerCase()+' steps for now?'};
+    if(b.by&&b.by>day()){const d=asDate(b.by);d.setDate(d.getDate()+28);return{by:[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),text:did+'Give this goal four more weeks?'}}
+  }
+  return null;
+}
+function applyGrowth(b,g){if(g.per)b.per=g.per;if(g.to!=null)b.to=g.to;if(g.by)b.by=g.by;if(g.lvl)setLevel(b,g.lvl,'');b.adj=day();b.msg=g.up?'Plan raised. Nice work.':'Plan made lighter. Small and steady still counts.';go()}
 const later=(d,m)=>{const x=asDate(d),n=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+m);x.setDate(Math.min(n,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')};
 const recent6=()=>S.adds.filter(d=>later(d,6)>day()).sort();
 const slots=()=>Math.max(0,Math.min(3-S.big.length,3-recent6().length));
@@ -445,7 +512,7 @@ function dropBig(b,won){
   const undoAdd=!won&&b.from===day();bgone={b,n:S.big.indexOf(b),g:S.goals.filter(g=>g.b===b.id),undoAdd,won};
   S.big=S.big.filter(x=>x!==b);S.goals=S.goals.filter(g=>g.b!==b.id);
   if(undoAdd){const i=S.adds.lastIndexOf(b.from);if(i>=0)S.adds.splice(i,1)}
-  if(won)S.won.push({id:b.id,t:b.t,d:day()});
+  if(won)S.won.push({id:b.id,t:b.t,d:day()});freshWeek();
   $('bgone').hidden=false;$('bgone').firstChild.textContent=won?'You reached “'+b.t+'”. Well done!':'Removed “'+b.t+'”.';go();
 }
 function drawBig(){
@@ -455,7 +522,8 @@ function drawBig(){
   $('bslots').textContent=free?(free===1?'You can add 1 more big goal now.':'You can add '+free+' big goals now.'):R.length>=3?'You’ve chosen your three for this period. You can add a new one from '+nice(later(R[0],6))+(S.big.length>=3?', once you finish or remove one.':'.'):'You have three big goals. Finish or remove one to add another.';
   $('won').hidden=!S.won.length;$('won').textContent='Reached: '+S.won.map(x=>x.t).join(', ');
   const open=new Set([...$('blist').querySelectorAll('details[open]')].map(d=>d.dataset.b));
-  if($('blist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  if($('blist').contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&!document.activeElement.closest('[hidden]')&&document.body.dataset.v==='goals')return;
+  $('nav').children[1].classList.toggle('due',S.big.some(growth));
   $('blist').replaceChildren(...S.big.map(b=>{
     const H=hist(b.id),wk=H.filter(x=>x.d>day(-7)).length,fresh=b.from>day(-7),c=el('div','','bg');
     c.append(el('h3',b.t));
@@ -473,6 +541,7 @@ function drawBig(){
     c.append(el('p','Small steps: '+wk+' of '+b.per+' in the last 7 days. '+pace));
     let line=H.length+(H.length===1?' step':' steps')+' done since '+asDate(b.from).toLocaleDateString('en',{day:'numeric',month:'short'})+'.';
     if(b.by){const d=Math.round((asDate(b.by)-asDate(day()))/864e5);line+=d>13?' '+Math.round(d/7)+' weeks to your date.':d>1?' '+d+' days to your date.':d===1?' Your date is tomorrow.':d===0?' Your date is today.':' Your date has passed. You can add this goal again with a new one.'}
+    const gr=growth(b);if(gr){const x=el('div','','grow'),q=el('div','','row');q.style.justifyContent='start';const y=button('Yes, change it',()=>applyGrowth(b,gr));y.className='go';q.append(y,button('No, keep it',()=>{b.adj=day();b.msg='';go()}));x.append(el('strong',gr.text),q);c.append(x)}
     if(b.msg)c.append(el('p',b.msg,'goalmsg'));
     const D=el('details'),doneT=new Set(H.map(x=>x.t)),ul=el('ul');D.dataset.b=b.id;D.open=open.has(b.id);
     const dl=el('dl');for(const[k,v]of[['Specific',b.t],['Measurable',has?'From '+nf(b.from0)+' to '+nf(b.to)+' '+b.unit:''],['Achievable',b.per+' small steps a week'+(b.sure?'. '+b.sure+'.':'')],['Relevant',b.why],['Time-bound',b.by?'By '+asDate(b.by).toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}):'']])dl.append(el('dt',k),el('dd',v||'Not set yet'));
@@ -507,11 +576,11 @@ $('bcancel').onclick=()=>{formReset();bsay('');drawBig()};
 $('bai').onclick=async()=>{
   const t=$('bt').value.trim();if(!t){bsay('Write your goal in a few words first, even if it’s vague.');$('bt').focus();return}
   if(writing)return;writing=true;$('bai').disabled=true;bsay('Making it SMART…');
-  const o=await callAI('smart',{text:t,why:$('bw').value.trim(),today:day()},()=>null);writing=false;$('bai').disabled=false;
+  const o=await callAI('smart',{text:t,why:$('bw').value.trim(),today:day()},()=>basicSmart(t));writing=false;$('bai').disabled=false;
   const g=o?.goal;if(!g||typeof g.specific!=='string'||!g.specific.trim()||!isFinite(g.target)){bsay(typeof o?.message==='string'&&o.message?o.message.slice(0,300):'The AI isn’t available right now. You can fill in the boxes yourself.');return}
   $('bt').value=g.specific.trim().slice(0,90);$('bu').value=typeof g.unit==='string'?g.unit.slice(0,40):'';$('b0').value=isFinite(g.start)?g.start:0;$('b1').value=g.target;
   if(g.weeks>=1&&g.weeks<=104){const x=new Date();x.setDate(x.getDate()+Math.round(g.weeks*7));$('bd').value=[x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')}
-  $('bp').value=['2','3','5','7'].includes(String(g.stepsPerWeek))?String(g.stepsPerWeek):'3';rateLine();bsay('Your goal is now: “'+$('bt').value+'”. Check each step and change anything that doesn’t fit.');showStep(1);
+  $('bp').value=['2','3','5','7'].includes(String(g.stepsPerWeek))?String(g.stepsPerWeek):'3';rateLine();bsay('Your goal is now: “'+$('bt').value+'”. Check each step and change anything that doesn’t fit.'+(o.basic?' I used simple rules, because '+whyNo()+'.':''));showStep(1);
 };
 const btp=()=>{for(const b of $('btpl').children)b.setAttribute('aria-pressed',b.dataset.k===tpl)};
 $('btpl').append(...Object.keys(TPL).map(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent={"language": "Learn a language", "fit": "Get more active", "money": "Save money"}[k];b.onclick=()=>{const was=TPL[tpl]?.[0];if(tpl===k){tpl='';if($('bt').value===was){$('bt').value='';$('bu').value='';$('b1').value=''}}else{tpl=k;$('bt').value=TPL[k][0];[$('bu').value,$('b0').value,$('b1').value]=TPL[k][3]}btp();rateLine()};return b}));btp();
@@ -526,19 +595,19 @@ $('bf').onsubmit=e=>{e.preventDefault();const old=bigOf(editId);if(!ready||(!old
   if(step>=4&&sure===SURE[2]){sure='';bs();bsay('Achievable: make the target a little smaller here, or choose a later date or fewer steps.');showStep(1,true);return}
   if(step>=4&&!sure)return bad('Achievable: choose how doable it feels.','bsure');
   bsay('');if(step<4){showStep(step+1,true);return}
-  const v={t,unit,from0:a,to:z,why,by,per:+$('bp').value,sure};
+  const v={t,unit,from0:a,to:z,why,by,per:+$('bp').value,sure};if(old&&old.per!==v.per)v.adj=day();
   if(old){if(old.from0!==a&&!(old.vals||[]).length)old.now=a;Object.assign(old,v);if(old.now===undefined)old.now=a;formReset();topUp();go();bsay('Changes saved.');return}
   S.big.push({id:'B'+uid(),...v,now:a,vals:[],tpl,lvl:1,sc:0,from:day(),steps:[],msg:''});S.adds.push(day());
-  const own=!tpl;formReset();topUp();go();bsay(own?'Added, with general starter steps in your jar. Open “My plan and steps” to have AI write steps made for this goal.':'Added. Easy steps are now in your jar, under Today.')};
+  const own=!tpl;formReset();freshWeek();go();bsay(own&&!kitOf(S.big[S.big.length-1])?'Added, with general starter steps. Your jar now has 30 slips. Open “My plan and steps” to have AI write steps made for this goal.':'Added. Your jar now has 30 slips, shared between your big goals.')};
 $('bsure').tabIndex=-1;showStep(0);
-$('bundo').onclick=()=>{if(!bgone||S.big.length>=3)return;if(bgone.undoAdd){if(recent6().length>=3)return;S.adds.push(bgone.b.from)}if(bgone.won)S.won=S.won.filter(x=>x.id!==bgone.b.id);S.big.splice(bgone.n,0,bgone.b);S.goals.unshift(...bgone.g);bgone=null;$('bgone').hidden=true;go()};
+$('bundo').onclick=()=>{if(!bgone||S.big.length>=3)return;if(bgone.undoAdd){if(recent6().length>=3)return;S.adds.push(bgone.b.from)}if(bgone.won)S.won=S.won.filter(x=>x.id!==bgone.b.id);S.big.splice(bgone.n,0,bgone.b);const ids=new Set(S.goals.map(g=>g.id));S.goals.unshift(...bgone.g.filter(g=>!ids.has(g.id)));freshWeek();bgone=null;$('bgone').hidden=true;go()};
 async function aiSteps(id){
   const b=bigOf(id);if(!b||writing)return;writing=true;bsay('Writing steps for “'+b.t+'”…');
   const o=await callAI('ladder',{text:b.t,why:b.why||''},()=>null),x=bigOf(id);writing=false;
   const L=(Array.isArray(o?.steps)?o.steps:[]).filter(q=>typeof q?.goal==='string'&&q.goal.trim()&&[1,2,3].includes(q.level)).map(q=>({l:q.level,a:Object.hasOwn(ALL,q.area)?q.area:'Self and skills',w:typeof q.improves==='string'?q.improves.slice(0,50):'',t:q.goal.trim().slice(0,120)})).slice(0,24);
   if(!x)return;if(o?.message&&!L.length){bsay(String(o.message).slice(0,300));return}
-  if([1,2,3].some(l=>L.filter(q=>q.l===l).length<4)){bsay('The AI isn’t available right now, so your starter steps stay as they are. Try again later.');return}
-  x.steps=[...(x.steps||[]),...L];x.ai=true;S.goals=S.goals.filter(g=>g.b!==id||S.done.includes(g.id)||g.own||g.id===cur()?.id);topUp();go();bsay('Done. Your new steps are in the jar.');
+  if([1,2,3].some(l=>L.filter(q=>q.l===l).length<4)){bsay('Your starter steps stay as they are, because '+whyNo()+'.');return}
+  x.steps=[...(x.steps||[]),...L];x.ai=true;freshWeek();go();bsay('Done. Your new steps are in the jar.');
 }
 const bk=t=>{$('bkmsg').textContent=t;$('bkmsg').hidden=false};let before=null;
 $('bksave').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({app:'goal-jar',saved:day(),data:S})],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download='goal-jar-backup-'+day()+'.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);bk('Backup saved to your downloads.')};
@@ -558,7 +627,7 @@ $('bkundo').onclick=()=>{if(before){S=before;before=null;$('bkundo').hidden=true
 let touched=false;
 const LV=['Not really','A little','Well'];
 let rate={},editing=false;
-const due=()=>day(-((new Date().getDay()-S.cday+7)%7));
+function due(){return day(-((new Date().getDay()-S.cday+7)%7))}
 const nice=d=>asDate(d).toLocaleDateString('en',{weekday:'long',day:'numeric',month:'long'});
 const last=()=>S.weeks[S.weeks.length-1];
 const marks=()=>{for(const b of $('rate').querySelectorAll('button'))b.setAttribute('aria-pressed',rate[b.dataset.a]===+b.dataset.v)};
