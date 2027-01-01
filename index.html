@@ -61,7 +61,7 @@ svg text{font:600 24px Fredoka,Nunito,sans-serif;fill:#3b0a20;text-anchor:middle
 .moods{display:flex;flex-wrap:wrap;gap:8px}#main button{background:var(--go);color:#3b0a20;border-color:var(--go)}#gloss{font-weight:700}.moods button[aria-pressed=true],#main button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--paper)}
 #gen,#study{display:grid;gap:14px}#study[hidden]{display:none}#pgloss{font-weight:700}textarea{font:500 16px/1.45 Nunito,system-ui,sans-serif;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--wall);color:var(--ink);resize:vertical}
 #micbox{display:grid;gap:8px;justify-items:start}#micbox[hidden]{display:none}#mic{font-size:20px;min-height:64px;padding:12px 32px;border-radius:32px}#mic.on{background:var(--table);border-color:var(--table);color:#fff;animation:pulse 1.4s infinite}@keyframes pulse{50%{box-shadow:0 0 0 10px #ffd23f66}}
-.tiny{font-size:14px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px;font-weight:700}#kf{flex-wrap:wrap;margin-block:10px}#kf input{flex:1 1 200px}#df{display:grid;gap:10px;justify-items:start}h3{font:600 18px Fredoka,Nunito,sans-serif;margin:0}#sup{display:grid;gap:10px}#sup[hidden]{display:none}
+.tiny{font-size:14px}summary{cursor:pointer;min-height:44px;display:list-item;padding-block:10px;font-weight:700}#recf{display:grid;gap:10px;justify-items:start}#kf{flex-wrap:wrap;margin-block:10px}#kf input{flex:1 1 200px}#df{display:grid;gap:10px;justify-items:start}h3{font:600 18px Fredoka,Nunito,sans-serif;margin:0}#sup{display:grid;gap:10px}#sup[hidden]{display:none}
 #bars{display:grid;gap:6px}#bars div{display:grid;grid-template-columns:130px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:15px}#bars i{display:block;height:18px;border-radius:5px;background:var(--go);min-width:3px}#bars .z i{background:var(--line)}
 #log small{display:block;font-size:14px}#log button{min-height:36px;padding:4px 12px;font-size:14px;margin-inline-start:8px}#log b{font-weight:500;white-space:nowrap}
 #rev{display:grid;gap:10px}#rev:empty{display:none}#rev .big{font:600 20px/1.3 Fredoka,Nunito,sans-serif}#rev dl{margin:0;display:grid;gap:8px}#rev dl div{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}#rev dt{font-weight:700}#rev dd{margin:0}#rev dd b{display:inline-block;padding:0 10px;border-radius:12px;border:2px solid var(--line);font-size:14px;margin-inline-end:6px}#rev dd b.g{background:var(--go);border-color:var(--go);color:#3b0a20}
@@ -105,6 +105,10 @@ select{font:500 16px Nunito,system-ui,sans-serif;width:100%;min-height:44px;padd
 <section><h2>Slips in your jar</h2><p>Change any slip, remove it, or add your own. Crossed-out ones are finished.</p>
 <form id="f"><input id="add" aria-label="New goal" maxlength="120" placeholder="Add a small goal"><button class="go">Add</button></form>
 <p id="gone" hidden><span></span> <button id="undo">Undo</button></p><div id="list"></div></section>
+<section><h2>Recommendations</h2><p>What would make this site better? Your idea goes to the site’s owner, who reviews it with Claude.</p>
+<form id="recf" name="recommendations" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="recommendations"><p hidden><input name="bot-field" aria-label="Leave this empty" tabindex="-1" autocomplete="off"></p>
+<textarea id="idea" name="idea" rows="4" maxlength="1000" required aria-label="Your recommendation"></textarea><button class="go" id="isend">Send</button></form>
+<p class="tiny">Please leave out private details.</p><p id="imsg" role="status" hidden></p></section>
 </div></main>
 
 <script>{
@@ -254,6 +258,14 @@ function basicAssess(all){
   const tips=low.slice(0,3).map(k=>{const L=(k==='Study'?study():LIB[k]).filter(x=>x[0]<=10),x=L[Math.floor(Math.random()*L.length)];return{goal:x[2],improves:x[1],why:k+': '+A[k].note}});
   return{summary:'You recorded '+n+(n===1?' goal':' goals')+' in the last 7 days. This is a simple count, because the AI isn’t available right now.',areas:A,focus:'Do one small thing for '+low[0],suggestions:tips};
 }
+$('recf').onsubmit=async e=>{
+  e.preventDefault();const tell=t=>{$('imsg').textContent=t;$('imsg').hidden=false};
+  if(!$('idea').value.trim()){tell('Write your idea first.');return}
+  $('isend').disabled=true;tell('Sending…');
+  try{const r=await fetch('/',{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams(new FormData($('recf'))).toString()});if(!r.ok)throw 0;$('idea').value='';tell('Thank you! Your idea was sent.')}
+  catch{tell('That didn’t send. Your idea is still in the box, so please try again.')}
+  $('isend').disabled=false;
+};
 const KEYNAME='goal-claude-key';
 const ownKey=()=>{try{return localStorage.getItem(KEYNAME)||''}catch{return''}};
 const kBad={401:'Claude didn’t accept this key. Check that you copied all of it.',402:'This key’s account has no credit left. Add credit in your Claude API account.'};
