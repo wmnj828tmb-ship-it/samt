@@ -104,7 +104,7 @@ export default async (req) => {
   // A visitor's own key is used for this one request, then forgotten. Never log or store it.
   const own = req.headers.get('x-own-key') || '';
   if (own && !/^sk-ant-[\w-]{20,200}$/.test(own)) return Response.json({ error: 'bad_key' }, { status: 401 });
-  const connect = () => new Anthropic({ timeout: 30000, maxRetries: 0, ...(own ? { apiKey: own, baseURL: 'https://api.anthropic.com' } : {}) });
+  const connect = () => new Anthropic({ timeout: 45000, maxRetries: 0, ...(own ? { apiKey: own, baseURL: 'https://api.anthropic.com' } : {}) });
   const failed = (e) => {
     console.error('coach failed:', e?.status || '', e?.name);
     if (own && (e?.status === 401 || e?.status === 403)) return Response.json({ error: 'bad_key' }, { status: 401 });
@@ -124,7 +124,8 @@ export default async (req) => {
   const limit = Number(Netlify.env.get('AI_DAILY_LIMIT')) || (included ? 8 : 60);
   try {
     if (!own && !(await takeSlot(limit))) return Response.json({ error: 'daily_limit' }, { status: 429 });
-    const msg = await connect().messages.create({ model: 'claude-haiku-5-5', max_tokens: 2000, messages: [{ role: 'user', content: prompt }] });
+    const msg = await connect().messages.create({ model: 'claude-haiku-5-5', max_tokens: 6000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: prompt }] });
+    console.log('coach', b.kind, msg.stop_reason, msg.usage?.input_tokens, msg.usage?.output_tokens); // sizes only, never the text
     const out = msg.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
     return Response.json(JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)));
   } catch (e) {

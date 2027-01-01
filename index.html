@@ -296,7 +296,7 @@ async function callAI(kind,data,basic){
   const words=kind==='ladder'?data.text+' '+data.why:kind==='record'?data.text:data.done.map(x=>x.t).join(' ')+' '+data.weeks.map(w=>w.better+' '+w.change).join(' ');
   if(RISK.test(words))return{done:[],next:[],message:CARE,summary:CARE,areas:{},focus:'',suggestions:[]};
   try{
-    const res=await fetch('/api/coach',{method:'POST',headers:{'content-type':'application/json',...(ownKey()?{'x-own-key':ownKey()}:{})},body:JSON.stringify({kind,...data}),signal:AbortSignal.timeout(40000)});
+    const res=await fetch('/api/coach',{method:'POST',headers:{'content-type':'application/json',...(ownKey()?{'x-own-key':ownKey()}:{})},body:JSON.stringify({kind,...data}),signal:AbortSignal.timeout(50000)});
     if(ownKey()&&kBad[res.status]){kSay(kBad[res.status]);$('keybox').open=true}
     if(!res.ok)throw 0;const o=await res.json();if(!o||typeof o!=='object')throw 0;return o;
   }catch{return basic()}
