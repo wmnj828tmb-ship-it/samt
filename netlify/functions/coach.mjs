@@ -84,6 +84,20 @@ export default async (req) => {
   if (raw.length > 60000) return Response.json({ error: 'too_large' }, { status: 413 });
   let b;
   try { b = JSON.parse(raw); } catch { return Response.json({ error: 'bad_json' }, { status: 400 }); }
+  // A visitor's own key is used for this one request, then forgotten. Never log or store it.
+  const own = req.headers.get('x-own-key') || '';
+  if (own && !/^sk-ant-[\w-]{20,200}$/.test(own)) return Response.json({ error: 'bad_key' }, { status: 401 });
+  const connect = () => new Anthropic({ timeout: 30000, maxRetries: 0, ...(own ? { apiKey: own, baseURL: 'https://api.anthropic.com' } : {}) });
+  const failed = (e) => {
+    console.error('coach failed:', e?.status || '', e?.name);
+    if (own && (e?.status === 401 || e?.status === 403)) return Response.json({ error: 'bad_key' }, { status: 401 });
+    if (own && /credit balance/i.test(e?.message || '')) return Response.json({ error: 'billing' }, { status: 402 });
+    return Response.json({ error: 'unavailable' }, { status: 503 });
+  };
+  if (b?.kind === 'check') {
+    if (!own) return Response.json({ error: 'bad_request' }, { status: 400 });
+    try { await connect().models.list({ limit: 1 }); return Response.json({ ok: true }); } catch (e) { return failed(e); }
+  }
   const prompt = b?.kind === 'record' && str(b.text, 2000).trim() ? recordPrompt(b) : b?.kind === 'assess' ? assessPrompt(b) : null;
   if (!prompt) return Response.json({ error: 'bad_request' }, { status: 400 });
 
@@ -92,14 +106,12 @@ export default async (req) => {
   const included = Boolean(Netlify.env.get('ANTHROPIC_BASE_URL'));
   const limit = Number(Netlify.env.get('AI_DAILY_LIMIT')) || (included ? 8 : 60);
   try {
-    if (!(await takeSlot(limit))) return Response.json({ error: 'daily_limit' }, { status: 429 });
-    const client = new Anthropic({ timeout: 30000, maxRetries: 0 });
-    const msg = await client.messages.create({ model: 'claude-haiku-5-5', max_tokens: 1500, messages: [{ role: 'user', content: prompt }] });
+    if (!own && !(await takeSlot(limit))) return Response.json({ error: 'daily_limit' }, { status: 429 });
+    const msg = await connect().messages.create({ model: 'claude-haiku-5-5', max_tokens: 1500, messages: [{ role: 'user', content: prompt }] });
     const out = msg.content.filter((c) => c.type === 'text').map((c) => c.text).join('');
     return Response.json(JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)));
   } catch (e) {
-    console.error('coach failed:', e?.status || '', e?.name, e?.message?.slice(0, 200));
-    return Response.json({ error: 'unavailable' }, { status: 503 });
+    return failed(e);
   }
 };
 
